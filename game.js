@@ -4,7 +4,6 @@ const $ = id => document.getElementById(id);
 const input = { left: false, right: false, act: false };
 let busy = false;          // true while dialogue / transitions run
 let current = null;        // current World scene instance
-let landingDone = false;
 
 /* ---------- touch / mouse controls ---------- */
 function hold(btn, key) {
@@ -24,6 +23,7 @@ class Boot extends Phaser.Scene {
   constructor() { super("Boot"); }
   preload() {
     Object.values(SCENES).forEach(s => this.load.image(s.bg, `assets/${s.bg}.jpg`));
+    this.load.image(TITLE.bg, `assets/${TITLE.bg}.jpg`);
     this.load.spritesheet("him", "assets/him.png", { frameWidth: FW, frameHeight: FH });
     this.load.spritesheet("her", "assets/her.png", { frameWidth: FW, frameHeight: FH });
     const t = this.add.text(W / 2, H / 2, "loading... ✿", { fontFamily: "VT323", fontSize: 40, color: "#9c5368" }).setOrigin(.5);
@@ -31,7 +31,8 @@ class Boot extends Phaser.Scene {
   }
   create() {
     ["him", "her"].forEach(k => this.anims.create({ key: k + "-walk", frames: this.anims.generateFrameNumbers(k, { frames: WALK }), frameRate: 11, repeat: -1 }));
-    this.scene.start("World", { key: "lake" });
+    makeAmbientTextures(this);
+    this.scene.start("Title");
   }
 }
 
@@ -52,6 +53,7 @@ class World extends Phaser.Scene {
     current = this;
     const d = this.def;
     this.add.image(0, 0, d.bg).setOrigin(0).setDisplaySize(W, H).setDepth(-1);
+    addAmbient(this, d.ambient || [], d);
     this.chars = {};
     if (d.him) this.chars.me = this.makeChar("him", d.him, d.groundY);
     if (d.her) this.chars.her = this.makeChar("her", d.her, d.groundY);
@@ -73,7 +75,6 @@ class World extends Phaser.Scene {
     this.cameras.main.startFollow(this.player, true, .08, .08);
     this.cameras.main.fadeIn(500, 251, 243, 230);
 
-    if (this.key === "lake" && !landingDone) { showLanding(); return; }
     this.enterScene();
   }
 
@@ -92,7 +93,8 @@ class World extends Phaser.Scene {
   stand(c) { c.anims.stop(); c.setFrame(c.idleFrame); }
   walk(c, dir) { c.setFlipX(dir < 0); c.anims.play(c.texture.key + "-walk", true); }
 
-  update() {
+  update(t, dt) {
+    (this.amb || []).forEach(f => f(dt));
     const d = this.def, p = this.player, m = this.mate;
     Object.values(this.chars).forEach(c => c.shadow.setPosition(c.x, c.y));
     const k = this.keys;
@@ -147,7 +149,7 @@ async function runScript(lines, scene) {
     if (l.goto) { UI.hide(); return goTo(l.goto); }
     if (l.end) {
       await UI.ask(ENDING.text, [{ label: "play again" }], { t: ENDING.title, pos: "top" });
-      UI.hide(); landingDone = false; return goTo("lake");
+      UI.hide(); return goTitle();
     }
   }
   UI.hide(); busy = false; setControls(true); UI.hint(scene.def.hint);
@@ -163,19 +165,188 @@ async function goTo(key) {
 
 function setControls(on) { $("controls").classList.toggle("hidden", !on); }
 
-/* ---------- landing: retro desktop + question ---------- */
-async function showLanding() {
-  busy = true; setControls(false); UI.hint(null);
-  $("desktop").classList.remove("hidden");
-  while (true) {
-    const a = await UI.ask(LANDING.question, [{ label: LANDING.yes, v: "yes" }, { label: LANDING.no, v: "no" }], { pos: "top", t: LANDING.title });
-    if (a.v === "yes") break;
-    for (const l of LANDING.noScript) await UI.say(NAMES[l.who] || l.who, l.text, LANDING.title);
-    break;
+/* ---------- title screen (RPG style: no walking, just the world breathing) ---------- */
+class Title extends Phaser.Scene {
+  constructor() { super("Title"); }
+  create() {
+    current = this; this.key = "title";
+    this.add.image(0, 0, TITLE.bg).setOrigin(0).setDisplaySize(W, H).setDepth(-1);
+    addAmbient(this, TITLE.ambient || [], TITLE);
+    const fit = () => {
+      const cam = this.cameras.main, w = this.scale.width, h = this.scale.height;
+      cam.setZoom(Math.max(w / W, h / H)); cam.setBounds(0, 0, W, H); cam.centerOn(690, H / 2);
+    };
+    fit(); this.scale.on("resize", fit, this);
+    this.events.once("shutdown", () => this.scale.off("resize", fit, this));
+    this.cameras.main.fadeIn(700, 251, 243, 230);
+    busy = true; setControls(false); UI.hint(null); UI.hide();
+    $("desktop").classList.remove("hidden");
+    $("title").classList.remove("hidden");
+    $("t-logo").textContent = TITLE.logo; $("t-sub").textContent = TITLE.sub; $("t-press").textContent = TITLE.press;
+    $("t-press").classList.toggle("hidden", started);
+    const go = () => {
+      if (started) return;
+      started = true; $("t-press").classList.add("hidden");
+      Music.start(); showMenu();
+    };
+    this.go = go;
+    if (started) showMenu();
   }
-  UI.hide(); $("desktop").classList.add("hidden");
-  landingDone = true; busy = false; setControls(true);
-  current.enterScene();
+  update(t, dt) { (this.amb || []).forEach(f => f(dt)); }
+}
+let started = false, menuToken = 0;
+$("title").addEventListener("pointerdown", () => current && current.go && current.go());
+window.addEventListener("keydown", e => {
+  if ((e.code === "Space" || e.code === "Enter") && current && current.key === "title" && !started) current.go();
+});
+
+function waLink(msg) {
+  const txt = encodeURIComponent(msg);
+  return WHATSAPP ? `https://wa.me/${WHATSAPP}?text=${txt}` : `https://wa.me/?text=${txt}`;
+}
+function openLink(url) { const w = window.open(url, "_blank"); if (!w) location.href = url; }
+const fill = (tpl, v) => tpl.replace(/\{(\w+)\}/g, (_, k) => v[k] || "-");
+
+async function showMenu() {
+  const my = ++menuToken, alive = () => my === menuToken;
+  busy = true; setControls(false);
+  const a = await UI.ask(MENU.question, MENU.options, { pos: "bottom", t: MENU.title });
+  if (!alive()) return;
+
+  if (a.goto === "mad") {
+    const q = await UI.ask(LANDING.question, [{ label: LANDING.yes, v: "yes" }, { label: LANDING.no, v: "no" }], { pos: "bottom", t: LANDING.title });
+    if (!alive()) return;
+    if (q.v === "no") for (const l of LANDING.noScript) { await UI.say(NAMES[l.who] || l.who, l.text, LANDING.title); if (!alive()) return; }
+    return startStory("street");
+  }
+
+  if (a.goto === "hungry" || a.goto === "moodoff") {
+    const cfg = a.goto === "hungry" ? HUNGRY : MOODOFF, key = a.goto === "hungry" ? "food" : "need";
+    const opts = cfg.options.map(o => ({ label: o, onPick: () => openLink(waLink(fill(cfg.message, { [key]: o }))) }));
+    opts.push({ label: "← back", back: true });
+    const p = await UI.ask(cfg.question, opts, { pos: "bottom", t: cfg.title });
+    if (!alive()) return;
+    if (!p.back) { await UI.say(NAMES.me, cfg.reply, cfg.title); if (!alive()) return; }
+    return showMenu();
+  }
+
+  if (a.goto === "meet") {
+    const v = await UI.form(MEET.question, MEET.fields, MEET.button, { t: MEET.title });
+    if (!alive()) return;
+    const nice = { ...v };
+    if (v.date) nice.date = new Date(v.date + "T00:00").toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
+    const msg = fill(MEET.message.replace(/\\n/g, "\n"), nice);
+    const summary = `${MEET.ticket}  📍 ${nice.place}  📅 ${nice.date || "-"}  ⏰ ${nice.time || "-"}`;
+    await UI.ask(summary, [{ label: "send to " + NAMES.me + " 💌", onPick: () => openLink(waLink(msg)) }, { label: "← back" }], { pos: "bottom", t: MEET.title });
+    if (!alive()) return;
+    return showMenu();
+  }
+}
+
+async function startStory(key) {
+  menuToken++; UI.hide();
+  $("title").classList.add("hidden"); $("desktop").classList.add("hidden");
+  return goTo(key);
+}
+async function goTitle() {
+  busy = true; setControls(false); UI.hint(null);
+  await UI.fade(true);
+  current.scene.start("Title");
+  setTimeout(() => UI.fade(false), 150);
+}
+
+/* ---------- music (original loop, starts on "press start") ---------- */
+const Music = (() => {
+  const el = $("music"), btn = $("sound");
+  let muted = localStorage.getItem("muted") === "1";
+  const paint = () => { btn.textContent = muted ? "♪̸" : "♪"; btn.style.opacity = muted ? .5 : 1; };
+  el.volume = 0.5; paint();
+  btn.addEventListener("click", e => { e.stopPropagation(); muted = !muted; localStorage.setItem("muted", muted ? "1" : "0"); paint(); muted ? el.pause() : el.play().catch(() => {}); });
+  return { start() { if (!muted) el.play().catch(() => {}); } };
+})();
+
+/* ---------- ambient motion: every background moves a little ---------- */
+function makeAmbientTextures(sc) {
+  const g = sc.make.graphics({ add: false });
+  g.fillStyle(0xf6b6c8); g.fillRect(1, 0, 4, 1); g.fillRect(0, 1, 6, 2); g.fillRect(1, 3, 4, 1);
+  g.fillStyle(0xffe2ea); g.fillRect(1, 1, 2, 1); g.generateTexture("petal", 6, 4); g.clear();
+  g.fillStyle(0xffffff); g.fillRect(0, 0, 2, 2); g.generateTexture("dot", 2, 2); g.clear();
+  g.fillStyle(0xffffff); g.fillRect(2, 0, 1, 5); g.fillRect(0, 2, 5, 1); g.generateTexture("spark", 5, 5); g.clear();
+  g.fillStyle(0x4a3a4a); g.fillRect(0, 0, 2, 1); g.fillRect(2, 1, 2, 1); g.fillRect(4, 0, 2, 1); g.fillRect(6, 0, 1, 1); g.fillRect(-1, 0, 1, 1);
+  g.generateTexture("bird", 7, 2); g.clear();
+  g.fillStyle(0xffffff); g.fillRect(0, 0, 1, 1); g.generateTexture("px", 1, 1); g.clear();
+  // chunky pixel cloud
+  const cw = 60, ch = 20, c = sc.make.graphics({ add: false });
+  c.fillStyle(0xffffff);
+  [[8, 12, 7], [18, 9, 9], [30, 7, 10], [42, 10, 8], [50, 13, 6]].forEach(([x, y, r]) => c.fillCircle(x, y, r));
+  c.fillRect(6, 12, 48, 8); c.generateTexture("cloud", cw, ch); c.destroy();
+  // soft glow
+  const t = sc.textures.createCanvas("glow", 32, 32), x = t.getContext();
+  const grd = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+  grd.addColorStop(0, "rgba(255,255,255,1)"); grd.addColorStop(.35, "rgba(255,255,255,.55)"); grd.addColorStop(1, "rgba(255,255,255,0)");
+  x.fillStyle = grd; x.fillRect(0, 0, 32, 32); t.refresh();
+  g.destroy();
+}
+const R = Phaser.Math.Between, RF = Phaser.Math.FloatBetween;
+const FAIRY = [[881,423],[922,417],[967,451],[998,454],[1032,458],[1077,454],[1111,444],[1146,430],[1176,403],[1207,430],[1235,437],[1266,442],[1297,434],[1338,396],[1359,441],[888,468],[894,496],[881,516],[1348,468],[1345,503],[1342,530]];
+function addAmbient(sc, list, d) {
+  sc.amb = [];
+  const has = k => list.includes(k);
+  if (has("clouds")) {
+    for (let i = 0; i < 6; i++) {
+      const s = sc.add.image(R(0, W), R(30, 230), "cloud").setScale(RF(2.5, 5)).setAlpha(RF(.18, .32)).setDepth(-0.9);
+      s.v = RF(4, 10);
+      sc.amb.push(dt => { s.x += s.v * dt / 1000; if (s.x > W + 200) { s.x = -200; s.y = R(30, 230); } });
+    }
+  }
+  if (has("petals")) sc.add.particles(0, 0, "petal", {
+    x: { min: -100, max: W }, y: -10, lifespan: 18000, frequency: 650, quantity: 1,
+    speedY: { min: 22, max: 48 }, speedX: { min: 5, max: 35 }, scale: { min: 1.6, max: 3 },
+    rotate: { start: 0, end: 540 }, alpha: { min: .7, max: 1 }
+  }).setDepth(5);
+  if (has("motes")) sc.add.particles(0, 0, "dot", {
+    x: { min: 0, max: W }, y: { min: 60, max: H - 40 }, lifespan: 7000, frequency: 260,
+    speed: { min: 3, max: 12 }, angle: { min: 0, max: 360 }, scale: { min: 1, max: 2 },
+    alpha: { onEmit: () => 0, onUpdate: (p, k, t) => Math.sin(t * Math.PI) * .6 }, tint: 0xffe3b0, blendMode: "ADD"
+  }).setDepth(4);
+  if (has("fireflies")) sc.add.particles(0, 0, "glow", {
+    x: { min: 0, max: W }, y: { min: 470, max: 740 }, lifespan: 5000, frequency: 380,
+    speed: { min: 4, max: 14 }, angle: { min: 200, max: 340 }, scale: { min: .18, max: .35 },
+    tint: 0xfff0a8, blendMode: "ADD", alpha: { onEmit: () => 0, onUpdate: (p, k, t) => Math.sin(t * Math.PI) * .9 }
+  }).setDepth(4);
+  if (has("sparkles")) sc.add.particles(0, 0, "spark", {
+    x: { min: 0, max: W }, y: { min: 40, max: 600 }, lifespan: 1400, frequency: 120,
+    scale: { onEmit: () => 0, onUpdate: (p, k, t) => Math.sin(t * Math.PI) * 2.2 }, tint: [0xff8fd0, 0x8ff3ff, 0xfff28f, 0xc9a0ff], blendMode: "ADD"
+  }).setDepth(4);
+  if (has("birds")) {
+    for (let i = 0; i < 4; i++) {
+      const b = sc.add.image(R(0, W), R(60, 220), "bird").setScale(RF(2, 3)).setDepth(-0.8);
+      b.v = RF(18, 34); b.ph = RF(0, 6);
+      sc.amb.push(dt => { b.x += b.v * dt / 1000; b.ph += dt / 260; b.scaleY = (Math.sin(b.ph) > 0 ? 1 : .35) * b.scaleX; if (b.x > W + 40) { b.x = -40; b.y = R(60, 220); } });
+    }
+  }
+  if (has("shimmer")) {
+    const [y0, y1] = d.shimmerY || [500, 760], [x0, x1] = d.shimmerX || [0, W];
+    for (let i = 0; i < 40; i++) {
+      const s = sc.add.image(R(x0, x1), R(y0, y1), "px").setDisplaySize(R(8, 34), 1.5).setTint(0xfff1e6).setAlpha(0).setDepth(-0.95).setBlendMode("ADD");
+      sc.tweens.add({ targets: s, alpha: RF(.18, .4), duration: R(900, 2000), yoyo: true, repeat: -1, delay: R(0, 3000), hold: R(200, 900),
+        onRepeat: () => { s.x = R(x0, x1); s.y = R(y0, y1); } });
+      s.v = RF(-6, 6); sc.amb.push(dt => { s.x += s.v * dt / 1000; });
+    }
+  }
+  if (has("rain")) sc.add.particles(0, 0, "px", {
+    x: { min: 0, max: W + 200 }, y: -10, lifespan: 1600, frequency: 12, speedY: { min: 520, max: 700 }, speedX: -120,
+    scaleX: 1, scaleY: 9, alpha: .35, tint: 0xd8e4ff
+  }).setDepth(5);
+  if (has("fairylights")) {
+    FAIRY.forEach(([x, y]) => {
+      const gl = sc.add.image(x, y, "glow").setScale(.9).setTint(0xffd27a).setBlendMode("ADD").setAlpha(.5).setDepth(-0.9);
+      sc.tweens.add({ targets: gl, alpha: RF(.1, .25), scale: .6, duration: R(700, 1600), yoyo: true, repeat: -1, delay: R(0, 1500), ease: "Sine.inOut" });
+    });
+    // desk lamp glow breathing
+    const lamp = sc.add.image(180, 345, "glow").setScale(5).setTint(0xffc070).setBlendMode("ADD").setAlpha(.22).setDepth(-0.9);
+    sc.tweens.add({ targets: lamp, alpha: .12, duration: 2400, yoyo: true, repeat: -1, ease: "Sine.inOut" });
+  }
 }
 
 /* ---------- desktop icons & taskbar popups ---------- */
@@ -183,12 +354,14 @@ document.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click"
   e.stopPropagation();
   const k = b.dataset.open;
   if (k === "play") return;
-  if (busy && UI.isOpen()) return;          // don't interrupt dialogue
+  const onTitle = current && current.key === "title";
+  if (busy && UI.isOpen() && !onTitle) return;          // don't interrupt dialogue
+  if (onTitle) menuToken++;
   const p = POPUPS[k]; if (!p) return;
   const wasBusy = busy; busy = true;
   await UI.ask(p.text, [{ label: "ok" }], { t: p.title, pos: "top" });
   UI.hide(); busy = wasBusy;
-  if (!landingDone && current && current.key === "lake") showLanding();
+  if (current && current.key === "title" && started) showMenu();
 }));
 
 /* clock */
@@ -199,5 +372,5 @@ tick(); setInterval(tick, 20000);
 new Phaser.Game({
   type: Phaser.AUTO, parent: "game", backgroundColor: "#f3c6d3", pixelArt: true,
   scale: { mode: Phaser.Scale.RESIZE, width: window.innerWidth, height: window.innerHeight },
-  scene: [Boot, World]
+  scene: [Boot, Title, World]
 });

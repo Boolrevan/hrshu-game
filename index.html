@@ -12,6 +12,13 @@
 <div id="stage">
   <div id="game"></div>
 
+  <!-- title screen -->
+  <div id="title" class="layer hidden">
+    <div id="t-logo"></div>
+    <div id="t-sub"></div>
+    <div id="t-press"></div>
+  </div>
+
   <!-- retro desktop layer (landing) -->
   <div id="desktop" class="layer">
     <div class="icons">
@@ -42,6 +49,7 @@
 
   <div id="hint" class="hidden"></div>
   <div id="fade"></div>
+  <audio id="music" src="assets/music.mp3" loop preload="auto"></audio>
 
   <!-- taskbar -->
   <div id="taskbar">
@@ -49,6 +57,7 @@
     <button class="task" data-open="play">play.exe</button>
     <button class="task" data-open="memories">memories</button>
     <button class="task" data-open="letter">letter.txt</button>
+    <button id="sound" title="music">♪</button>
     <div id="clock">7:14 PM</div>
   </div>
 </div>

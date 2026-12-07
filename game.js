@@ -64,7 +64,7 @@ class World extends Phaser.Scene {
 
     // hotspot markers (little floating hearts)
     this.markers = (d.spots || []).map(s => {
-      const m = this.add.text(s.x, d.groundY - 225 * this.player.sc, "♡", { fontFamily: "VT323", fontSize: 44, color: "#ffffff", stroke: "#9c5368", strokeThickness: 6 }).setOrigin(.5);
+      const m = this.add.text(s.x, d.groundY - Math.min(225 * this.player.sc, 320), "♡", { fontFamily: "VT323", fontSize: 44, color: "#ffffff", stroke: "#9c5368", strokeThickness: 6 }).setOrigin(.5);
       this.tweens.add({ targets: m, y: m.y - 12, yoyo: true, repeat: -1, duration: 700, ease: "Sine.inOut" });
       m.setDepth(3); return m;
     });
@@ -105,13 +105,13 @@ class World extends Phaser.Scene {
 
     let dir = 0;
     if (!busy) { if (L && !R) dir = -1; else if (R && !L) dir = 1; }
-    const speed = 3.4 * p.sc;
+    const speed = 3.4 * Math.min(p.sc, 1.7);
     if (dir) { p.x = Phaser.Math.Clamp(p.x + dir * speed, d.walk[0], d.walk[1]); this.walk(p, dir); }
     else this.stand(p);
 
     // the other one walks behind you
     if (m && m.follow) {
-      const gap = 85 * Math.max(m.sc, p.sc);
+      const gap = 85 * Math.min(Math.max(m.sc, p.sc), 1.9);
       const target = p.x - (p.flipX ? -gap : gap);
       const dx = target - m.x;
       if (Math.abs(dx) > 6) {

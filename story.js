@@ -64,9 +64,9 @@ const SCENES = {
 
   /* ---------- the four places (placeholder lines — rewrite!) ---------- */
   myplace: {
-    bg: "bg_myplace", groundY: 718, walk: [170, 1230],
+    bg: "bg_myplace", groundY: 722, walk: [190, 1200],
     ambient: ["motes", "fairylights", "citylights"],
-    her: { x: 470, frame: 1, scale: 1.75 }, him: { x: 330, scale: 1.75, follow: true },
+    her: { x: 560, frame: 1, scale: 2.5 }, him: { x: 380, scale: 2.5, follow: true },
     intro: [ { who: "her", text: "your room is still messy." }, { who: "me", text: "i cleaned it... a little." } ],
     hint: "look around ◀ ▶",
     spots: [

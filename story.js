@@ -5,10 +5,12 @@
    Scene fields
      bg        : background image in /assets
      groundY   : y (in the 1376x768 picture) where feet touch the floor
-     walk      : [left, right] limits the boy can walk between
-     him       : { x, scale }            starting spot of the boy
-     her       : { x, frame, scale }     (optional) where she stands
-                  frame: 0 = arms crossed, 1 = neutral, 2 = smiling
+     player    : "me" (only the start scene) or "her" (default: she plays)
+     walk      : [left, right] limits the player can walk between
+     him / her : { x, scale, frame, face, follow }
+                  him frame: 0 = standing, 1 = scratching head, 2 = smiling
+                  her frame: 0 = arms crossed, 1 = neutral, 2 = smiling
+                  follow: true = walks along behind the player
      intro     : dialogue that plays when the scene opens (optional)
      hint      : small helper text at the top
      spots     : things to walk up to and press ♡ / Space on
@@ -17,7 +19,8 @@
    Dialogue lines
      { who: "hrshuu", text: "..." }       speech
      { who: "me", text: "..." }
-     { her: 2 }                           change her pose
+     { her: 2 }  /  { me: 1 }             change her / his pose
+     { follow: true }                     he starts walking behind her
      { choice: "question", options: [ { label, goto } ] }
      { goto: "sceneName" }                jump to a scene
      { end: true }                        show the ending card
@@ -29,7 +32,7 @@ const SCENES = {
 
   /* ---------- start: lily lake + the door ---------- */
   lake: {
-    bg: "bg_lake", groundY: 655, walk: [600, 1010],
+    bg: "bg_lake", groundY: 655, walk: [600, 1010], player: "me",
     him: { x: 880, scale: 0.95, face: "left" },
     hint: "walk to the door ◀",
     spots: [
@@ -40,17 +43,17 @@ const SCENES = {
 
   /* ---------- scene 2: street corner, she's pissed ---------- */
   street: {
-    bg: "bg_street", groundY: 540, walk: [120, 740],
-    him: { x: 180, scale: 0.95 },
-    her: { x: 830, frame: 0, scale: 0.95 },
-    hint: "go talk to her ▶",
+    bg: "bg_street", groundY: 540, walk: [120, 760],
+    her: { x: 200, frame: 0, scale: 0.95 },
+    him: { x: 840, frame: 1, scale: 0.95, face: "left" },
+    hint: "go see what he wants ▶",
     spots: [
-      { x: 830, range: 170, label: "talk to her",
+      { x: 840, range: 150, label: "talk to him",
         script: [
           { who: "me", text: "hiii... 👉👈" },
           { who: "her", text: "hmph." },
           { who: "me", text: "okay okay. let me make it up to you." },
-          { her: 1 },
+          { her: 1 }, { me: 0 },
           { choice: "So... where do you want to go?", options: [
               { label: "To my place",  goto: "myplace" },
               { label: "Arcade",       goto: "arcade" },
@@ -64,7 +67,7 @@ const SCENES = {
   /* ---------- the four places (placeholder lines — rewrite!) ---------- */
   myplace: {
     bg: "bg_myplace", groundY: 700, walk: [100, 1280],
-    him: { x: 300, scale: 1.25 }, her: { x: 560, frame: 1, scale: 1.25 },
+    her: { x: 420, frame: 1, scale: 1.25 }, him: { x: 330, scale: 1.25, follow: true },
     intro: [ { who: "her", text: "your room is still messy." }, { who: "me", text: "i cleaned it... a little." } ],
     hint: "look around ◀ ▶",
     spots: [
@@ -77,7 +80,7 @@ const SCENES = {
 
   arcade: {
     bg: "bg_arcade", groundY: 705, walk: [100, 1280],
-    him: { x: 250, scale: 1.2 }, her: { x: 500, frame: 1, scale: 1.2 },
+    her: { x: 330, frame: 1, scale: 1.2 }, him: { x: 240, scale: 1.2, follow: true },
     intro: [ { who: "her", text: "you're going to lose." } ],
     hint: "find the claw machine ▶",
     spots: [
@@ -91,7 +94,7 @@ const SCENES = {
 
   marinelines: {
     bg: "bg_marinelines", groundY: 700, walk: [80, 1300],
-    him: { x: 200, scale: 1.2 }, her: { x: 420, frame: 1, scale: 1.2 },
+    her: { x: 300, frame: 1, scale: 1.2 }, him: { x: 210, scale: 1.2, follow: true },
     intro: [ { who: "her", text: "the sea's pretty today." } ],
     hint: "walk along the sea ▶",
     spots: [
@@ -104,7 +107,7 @@ const SCENES = {
 
   museum: {
     bg: "bg_museum", groundY: 690, walk: [80, 1300],
-    him: { x: 200, scale: 1.2 }, her: { x: 420, frame: 1, scale: 1.2 },
+    her: { x: 300, frame: 1, scale: 1.2 }, him: { x: 210, scale: 1.2, follow: true },
     intro: [ { who: "her", text: "shh. museum voice." } ],
     hint: "look at the paintings ▶",
     spots: [

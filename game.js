@@ -38,7 +38,18 @@ class Boot extends Phaser.Scene {
 
 class World extends Phaser.Scene {
   constructor() { super("World"); }
-  init(data) { this.key = data.key; this.def = SCENES[data.key]; }
+  init(data) {
+    this.key = data.key;
+    const src = SCENES[data.key], k = src.bgScale || 1;
+    // positions in story.js are in the picture's own 768-high coordinates; scale them with the picture
+    const sx = v => Math.round(v * k);
+    this.def = { ...src,
+      groundY: sx(src.groundY), walk: src.walk.map(sx),
+      spots: (src.spots || []).map(s => ({ ...s, x: sx(s.x), range: s.range * Math.min(k, 1.3) })),
+      him: src.him && { ...src.him, x: sx(src.him.x), scale: CHAR_SCALE },
+      her: src.her && { ...src.her, x: sx(src.her.x), scale: CHAR_SCALE },
+      k };
+  }
 
   makeChar(k, c, gy) {
     const spr = this.add.sprite(c.x, gy, k, c.frame || 0).setOrigin(.5, 1).setScale(c.scale);
@@ -52,8 +63,10 @@ class World extends Phaser.Scene {
   create() {
     current = this;
     const d = this.def;
-    this.add.image(0, 0, d.bg).setOrigin(0).setDisplaySize(W, H).setDepth(-1);
-    addAmbient(this, d.ambient || [], d);
+    const tex = this.textures.get(d.bg).getSourceImage();
+    this.WH = Math.round(H * d.k); this.WW = Math.round(tex.width / tex.height * this.WH);
+    this.add.image(0, 0, d.bg).setOrigin(0).setDisplaySize(this.WW, this.WH).setDepth(-1);
+    addAmbient(this, d.ambient || [], d, this.WW, this.WH, d.k);
     this.chars = {};
     if (d.him) this.chars.me = this.makeChar("him", d.him, d.groundY);
     if (d.her) this.chars.her = this.makeChar("her", d.her, d.groundY);
@@ -73,6 +86,7 @@ class World extends Phaser.Scene {
     this.fitCamera();
     this.scale.on("resize", this.fitCamera, this);
     this.cameras.main.startFollow(this.player, true, .08, .08);
+    this.fitCamera();
     this.cameras.main.fadeIn(500, 251, 243, 230);
 
     this.enterScene();
@@ -80,8 +94,10 @@ class World extends Phaser.Scene {
 
   fitCamera() {
     const cam = this.cameras.main, w = this.scale.width, h = this.scale.height;
-    cam.setZoom(Math.max(w / W, h / H));
-    cam.setBounds(0, 0, W, H);
+    const z = Math.max(w / W, h / H, w / this.WW); cam.setZoom(z);
+    cam.setBounds(0, 0, this.WW, this.WH);
+    // keep their feet low on screen (about 86% down), like a side-scroller
+    cam.setFollowOffset(0, (h / z) * 0.36);
   }
 
   async enterScene() {
@@ -171,7 +187,7 @@ class Title extends Phaser.Scene {
   create() {
     current = this; this.key = "title";
     this.add.image(0, 0, TITLE.bg).setOrigin(0).setDisplaySize(W, H).setDepth(-1);
-    addAmbient(this, TITLE.ambient || [], TITLE);
+    addAmbient(this, TITLE.ambient || [], TITLE, W, H, 1);
     const fit = () => {
       const cam = this.cameras.main, w = this.scale.width, h = this.scale.height;
       cam.setZoom(Math.max(w / W, h / H)); cam.setBounds(0, 0, W, H); cam.centerOn(690, H / 2);
@@ -209,6 +225,7 @@ const fill = (tpl, v) => tpl.replace(/\{(\w+)\}/g, (_, k) => v[k] || "-");
 
 async function showMenu() {
   const my = ++menuToken, alive = () => my === menuToken;
+  UI.setMode("rpg");
   busy = true; setControls(false);
   const a = await UI.ask(MENU.question, MENU.options, { pos: "bottom", t: MENU.title });
   if (!alive()) return;
@@ -237,14 +254,14 @@ async function showMenu() {
     if (v.date) nice.date = new Date(v.date + "T00:00").toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
     const msg = fill(MEET.message.replace(/\\n/g, "\n"), nice);
     const summary = `${MEET.ticket}  📍 ${nice.place}  📅 ${nice.date || "-"}  ⏰ ${nice.time || "-"}`;
-    await UI.ask(summary, [{ label: "send to " + NAMES.me + " 💌", onPick: () => openLink(waLink(msg)) }, { label: "← back" }], { pos: "bottom", t: MEET.title });
+    await UI.ask(summary, [{ label: "send it to " + NAMES.me + " ♡", onPick: () => openLink(waLink(msg)) }, { label: "← back" }], { pos: "bottom", t: MEET.title });
     if (!alive()) return;
     return showMenu();
   }
 }
 
 async function startStory(key) {
-  menuToken++; UI.hide();
+  menuToken++; UI.hide(); UI.setMode("win");
   $("title").classList.add("hidden"); $("desktop").classList.add("hidden");
   return goTo(key);
 }
@@ -288,15 +305,14 @@ function makeAmbientTextures(sc) {
   g.destroy();
 }
 const R = Phaser.Math.Between, RF = Phaser.Math.FloatBetween;
-const FAIRY = [[881,423],[922,417],[967,451],[998,454],[1032,458],[1077,454],[1111,444],[1146,430],[1176,403],[1207,430],[1235,437],[1266,442],[1297,434],[1338,396],[1359,441],[888,468],[894,496],[881,516],[1348,468],[1345,503],[1342,530]];
-function addAmbient(sc, list, d) {
+function addAmbient(sc, list, d, W, H, k) {
   sc.amb = [];
   const has = k => list.includes(k);
   if (has("clouds")) {
     for (let i = 0; i < 6; i++) {
-      const s = sc.add.image(R(0, W), R(30, 230), "cloud").setScale(RF(2.5, 5)).setAlpha(RF(.18, .32)).setDepth(-0.9);
+      const s = sc.add.image(R(0, W), R(30, 230 * k), "cloud").setScale(RF(2.5, 5)).setAlpha(RF(.18, .32)).setDepth(-0.9);
       s.v = RF(4, 10);
-      sc.amb.push(dt => { s.x += s.v * dt / 1000; if (s.x > W + 200) { s.x = -200; s.y = R(30, 230); } });
+      sc.amb.push(dt => { s.x += s.v * dt / 1000; if (s.x > W + 200) { s.x = -200; s.y = R(30, 230 * k); } });
     }
   }
   if (has("petals")) sc.add.particles(0, 0, "petal", {
@@ -326,7 +342,7 @@ function addAmbient(sc, list, d) {
     }
   }
   if (has("shimmer")) {
-    const [y0, y1] = d.shimmerY || [500, 760], [x0, x1] = d.shimmerX || [0, W];
+    const [y0, y1] = (d.shimmerY || [500, 760]).map(v => v * k), [x0, x1] = (d.shimmerX || [0, W / k]).map(v => v * k);
     for (let i = 0; i < 40; i++) {
       const s = sc.add.image(R(x0, x1), R(y0, y1), "px").setDisplaySize(R(8, 34), 1.5).setTint(0xfff1e6).setAlpha(0).setDepth(-0.95).setBlendMode("ADD");
       sc.tweens.add({ targets: s, alpha: RF(.18, .4), duration: R(900, 2000), yoyo: true, repeat: -1, delay: R(0, 3000), hold: R(200, 900),
@@ -339,13 +355,17 @@ function addAmbient(sc, list, d) {
     scaleX: 1, scaleY: 9, alpha: .35, tint: 0xd8e4ff
   }).setDepth(5);
   if (has("fairylights")) {
-    FAIRY.forEach(([x, y]) => {
+    (d.lights || []).forEach(([x0, y0]) => {
+      const x = x0 * k, y = y0 * k;
       const gl = sc.add.image(x, y, "glow").setScale(.9).setTint(0xffd27a).setBlendMode("ADD").setAlpha(.5).setDepth(-0.9);
       sc.tweens.add({ targets: gl, alpha: RF(.1, .25), scale: .6, duration: R(700, 1600), yoyo: true, repeat: -1, delay: R(0, 1500), ease: "Sine.inOut" });
     });
-    // desk lamp glow breathing
-    const lamp = sc.add.image(180, 345, "glow").setScale(5).setTint(0xffc070).setBlendMode("ADD").setAlpha(.22).setDepth(-0.9);
-    sc.tweens.add({ targets: lamp, alpha: .12, duration: 2400, yoyo: true, repeat: -1, ease: "Sine.inOut" });
+    (d.glows || []).forEach(([x0, y0, s]) => {
+      const lamp = sc.add.image(x0 * k, y0 * k, "glow").setScale(s * k).setTint(0xffc070).setBlendMode("ADD").setAlpha(.22).setDepth(-0.9);
+      sc.tweens.add({ targets: lamp, alpha: .1, duration: R(1800, 2800), yoyo: true, repeat: -1, ease: "Sine.inOut" });
+    });
+    if (false) { const lamp = sc.add.image(180, 345, "glow").setScale(5).setTint(0xffc070).setBlendMode("ADD").setAlpha(.22).setDepth(-0.9);
+    sc.tweens.add({ targets: lamp, alpha: .12, duration: 2400, yoyo: true, repeat: -1, ease: "Sine.inOut" }); }
   }
 }
 
@@ -358,7 +378,7 @@ document.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click"
   if (busy && UI.isOpen() && !onTitle) return;          // don't interrupt dialogue
   if (onTitle) menuToken++;
   const p = POPUPS[k]; if (!p) return;
-  const wasBusy = busy; busy = true;
+  const wasBusy = busy; busy = true; UI.setMode("win");
   await UI.ask(p.text, [{ label: "ok" }], { t: p.title, pos: "top" });
   UI.hide(); busy = wasBusy;
   if (current && current.key === "title" && started) showMenu();

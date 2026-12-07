@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f3c6d3">
+<title>for hrshuu ♡</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="game"></div>
+
+  <!-- retro desktop layer (landing) -->
+  <div id="desktop" class="layer">
+    <div class="icons">
+      <button class="icon" data-open="cat"><img src="assets/icon_cat.png" alt=""><span>pilluu</span></button>
+      <button class="icon" data-open="memories"><img src="assets/icon_folder.png" alt=""><span>memories</span></button>
+      <button class="icon" data-open="lily"><img src="assets/icon_lily.png" alt=""><span>lily.png</span></button>
+    </div>
+  </div>
+
+  <!-- generic retro window (question / dialogue / choices) -->
+  <div id="win" class="win hidden">
+    <div class="titlebar"><span id="win-title">hrshuu.exe</span><span class="tb-btns"><i>_</i><i>□</i><i id="win-x">×</i></span></div>
+    <div class="win-body">
+      <img class="corner tl" src="assets/icon_lily.png" alt="">
+      <div id="win-speaker"></div>
+      <div id="win-text"></div>
+      <div id="win-buttons"></div>
+      <div id="win-next" class="hidden">▼</div>
+    </div>
+  </div>
+
+  <!-- mobile controls -->
+  <div id="controls" class="hidden">
+    <button id="btn-left" aria-label="left">◀</button>
+    <button id="btn-act" aria-label="interact">♡</button>
+    <button id="btn-right" aria-label="right">▶</button>
+  </div>
+
+  <div id="hint" class="hidden"></div>
+  <div id="fade"></div>
+
+  <!-- taskbar -->
+  <div id="taskbar">
+    <button id="start"><b>✿ Start</b></button>
+    <button class="task" data-open="play">play.exe</button>
+    <button class="task" data-open="memories">memories</button>
+    <button class="task" data-open="letter">letter.txt</button>
+    <div id="clock">7:14 PM</div>
+  </div>
+</div>
+
+<script src="lib/phaser.min.js"></script>
+<script src="story.js"></script>
+<script src="ui.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -105,6 +105,12 @@ const Wardrobe = (() => {
         let a0 = FW, b0 = -1;
         for (let x = 0; x < FW; x++) if (cls[tY1 * FW + x] === TOP) { a0 = Math.min(a0, x); b0 = Math.max(b0, x); }
         const outline = [58, 40, 46], L = top.length;
+        // erase the old waist seam: the top's hem shading, its outline and the jeans waistband
+        for (let y = Math.max(tY0, tY1 - 3); y <= tY1; y++) {
+          let ra = FW, rb = -1;
+          for (let x = 0; x < FW; x++) { const c = cls[y * FW + x]; if (c === TOP || c === JEANS) { ra = Math.min(ra, x); rb = Math.max(rb, x); } }
+          for (let x = ra + 1; x < rb; x++) { const c = cls[y * FW + x]; if (c !== SKIN) { cls[y * FW + x] = TOP; topPixel(x, y, 1); } }
+        }
         for (let k = 1; k <= L && tY1 + k < H; k++) {
           const y = tY1 + k, flare = Math.floor(k / 8);
           // cover the whole body width on this row (pants and their outline), never less than the torso

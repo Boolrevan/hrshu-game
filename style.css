@@ -194,3 +194,15 @@ body.brushing #game canvas{cursor:url(assets/brush.png) 2 6, auto}
   .wd-row{font-size:17px;margin:3px 0}
 }
 #pet-meter-name{white-space:nowrap;margin-right:8px}
+
+/* start menu (Win95) */
+#startmenu{position:absolute;left:4px;bottom:40px;z-index:40;display:flex;background:var(--grey);min-width:210px;
+  border:2px solid;border-color:var(--grey-l) var(--grey-d) var(--grey-d) var(--grey-l);box-shadow:2px 2px 0 #0006}
+#startmenu.hidden{display:none}
+#startmenu .sm-side{width:28px;background:linear-gradient(#e889a6,#a8558a);display:flex;align-items:flex-end;justify-content:center}
+#startmenu .sm-side span{writing-mode:vertical-rl;transform:rotate(180deg);color:#fff;font-size:20px;padding:6px 0;letter-spacing:1px}
+#startmenu .sm-items{display:flex;flex-direction:column;padding:3px;flex:1}
+#startmenu button{background:none;border:0;text-align:left;font-size:20px;padding:6px 12px;cursor:pointer;color:#222;font-family:inherit}
+#startmenu button:hover,#startmenu button:focus{background:#a8558a;color:#fff;outline:none}
+#startmenu hr{border:0;border-top:1px solid var(--grey-d);border-bottom:1px solid var(--grey-l);margin:3px 2px}
+#start.on{border-color:var(--grey-d) var(--grey-l) var(--grey-l) var(--grey-d)}

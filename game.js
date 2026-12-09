@@ -383,8 +383,8 @@ function addAmbient(sc, list, d, W, H, k) {
 document.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", async e => {
   e.stopPropagation();
   const k = b.dataset.open;
-  if (k === "play") return;
-  if (current && current.key === "pet" && k !== "memories") return;
+  if (k === "play") return goHome();
+  if (current && current.key === "pet" && !["memories", "letter"].includes(k)) return;
   if (k === "cat" || k === "wardrobe") {
     if (busy && UI.isOpen() && current && current.key !== "title") return;
     if (k === "cat") return openPet();
@@ -402,6 +402,42 @@ document.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click"
   await UI.ask(p.text, [{ label: "ok" }], { t: p.title, pos: "top" });
   UI.hide(); busy = wasBusy;
   if (current && current.key === "title" && started) showMenu();
+}));
+
+/* ---------- Start menu: a way out from anywhere ---------- */
+const SM = $("startmenu"), SB = $("start");
+const smShow = on => { SM.classList.toggle("hidden", !on); SB.classList.toggle("on", on); };
+SB.addEventListener("click", e => { e.stopPropagation(); smShow(SM.classList.contains("hidden")); });
+document.addEventListener("pointerdown", e => { if (!SM.contains(e.target) && e.target !== SB && !SB.contains(e.target)) smShow(false); });
+async function goHome() {
+  if (!current) return;
+  menuToken++; UI.hide(); UI.setMode("rpg");
+  ["wardrobe", "memories", "pet-pick"].forEach(id => $(id) && $(id).classList.add("hidden"));
+  if (current.key === "pet") current.setTool && current.setTool(null);
+  if (current.key === "title") { if (!started) return current.go(); busy = false; return showMenu(); }
+  return goTitle();
+}
+SM.querySelectorAll("[data-sm]").forEach(b => b.addEventListener("click", async e => {
+  e.stopPropagation(); smShow(false);
+  const k = b.dataset.sm;
+  if (k === "close") return;
+  if (k === "home") return goHome();
+  if (k === "cat") { if (current && current.key === "pet") return; menuToken++; UI.hide(); return openPet(); }
+  if (k === "memories") return showMemories();
+  if (k === "wardrobe") {
+    menuToken++; UI.hide();
+    await Wardrobe.open();
+    if (current && current.key === "title" && started) showMenu();
+    return;
+  }
+  if (k === "letter") {
+    const p = POPUPS.letter, wasBusy = busy, mode = current && current.key === "title";
+    if (mode) menuToken++;
+    busy = true; UI.setMode("win");
+    await UI.ask(p.text, [{ label: "ok" }], { t: p.title, pos: "top" });
+    UI.hide(); busy = wasBusy;
+    if (current && current.key === "title" && started) showMenu();
+  }
 }));
 
 /* clock */

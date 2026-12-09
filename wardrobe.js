@@ -106,7 +106,11 @@ const Wardrobe = (() => {
         for (let x = 0; x < FW; x++) if (cls[tY1 * FW + x] === TOP) { a0 = Math.min(a0, x); b0 = Math.max(b0, x); }
         const outline = [58, 40, 46], L = top.length;
         for (let k = 1; k <= L && tY1 + k < H; k++) {
-          const y = tY1 + k, flare = Math.floor(k / 8), aa = a0 - flare, bb = b0 + flare;
+          const y = tY1 + k, flare = Math.floor(k / 8);
+          // cover the whole body width on this row (pants and their outline), never less than the torso
+          let ra = FW, rb = -1;
+          for (let x = 0; x < FW; x++) { const i = at(x, y); if (src[i + 3] > 0 && cls[y * FW + x] !== SKIN) { ra = Math.min(ra, x); rb = Math.max(rb, x); } }
+          const aa = Math.min(a0 - flare, ra), bb = Math.max(b0 + flare, rb);
           for (let x = Math.max(0, aa); x <= Math.min(FW - 1, bb); x++) {
             const c = cls[y * FW + x];
             if (c === SKIN || c === SHOE) continue;          // hands stay in front

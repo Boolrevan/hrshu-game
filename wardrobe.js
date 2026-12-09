@@ -154,44 +154,57 @@ const Wardrobe = (() => {
           }
         } else if (legTop > 0) {
           // wide / flared shapes: rebuild each row of the legs
-          // where the legs split (first row with a see-through gap between them)
-          let split = -1, midX = Math.round(FW / 2);
-          for (let y = legTop; y < shoeTop && split < 0; y++) {
-            let ra = FW, rb = -1; for (let x = 0; x < FW; x++) if (src[at(x, y) + 3] > 0 && cls[y * FW + x] !== SKIN) { ra = Math.min(ra, x); rb = Math.max(rb, x); }
-            for (let x = ra + 1; x < rb; x++) if (src[at(x, y) + 3] === 0) { split = y; midX = x; break; }
+          // solid, clean silhouette that follows her legs row by row (so walking still reads),
+          // with the gap between the legs filled and edges smoothed: nothing of the old jeans shows through.
+          const spanAt = y => { let ra = FW, rb = -1; for (let x = 0; x < FW; x++) { if (cls[y * FW + x] === JEANS) { ra = Math.min(ra, x); rb = Math.max(rb, x); } } return rb < 0 ? null : [ra - 1, rb + 1]; };
+          const bottomY = Math.min(H - 1, shoeTop + (st === "palazzo" || st === "sharara" ? 2 : 1));
+          const L = [], R = [];
+          let last = null;
+          for (let y = legTop; y <= bottomY; y++) { const sp = spanAt(y) || last; L[y] = sp ? sp[0] : 0; R[y] = sp ? sp[1] : -1; if (spanAt(y)) last = sp; }
+          // smooth: a fabric edge never steps in and out row to row
+          const sL = [], sR = [];
+          for (let y = legTop; y <= bottomY; y++) { let l = FW, r = -1; for (let k = -2; k <= 2; k++) { const yy = Math.min(bottomY, Math.max(legTop, y + k)); if (R[yy] >= 0) { l = Math.min(l, L[yy]); r = Math.max(r, R[yy]); } } sL[y] = l; sR[y] = r; }
+          // clear the old legs (jeans, their outline, the leg gap) from the waist to the floor
+          for (let y = legTop; y <= bottomY; y++) for (let x = 0; x < FW; x++) {
+            const c = cls[y * FW + x];
+            if (c === JEANS || (c === 0 && src[at(x, y) + 3] > 0 && y < shoeTop)) { const i = at(x, y); out[i] = out[i + 1] = out[i + 2] = out[i + 3] = 0; }
           }
-          const bottomY = Math.min(H - 1, shoeTop + (st === "palazzo" || st === "sharara" ? 2 : 0));
-          const span = bottomY - legTop;
+          // the jeans waistband between the top and the legs takes the fabric too
+          for (let y = tY1 + 1; y < legTop + 2; y++) for (let x = 0; x < FW; x++) {
+            const i = at(x, y); if (src[i + 3] === 0) continue;
+            const [hh, ss] = hsv(src[i], src[i + 1], src[i + 2]);
+            if (hh >= 170 && hh <= 250 && ss > .1) set(x, y, c, .82);
+          }
+          const span = Math.max(1, bottomY - legTop);
           for (let y = legTop; y <= bottomY; y++) {
+            if (sR[y] < 0) continue;
             const t = (y - legTop) / span;
             let flare = 0;
-            if (st === "palazzo") flare = Math.round(t * 5);
-            if (st === "sharara") flare = t < .45 ? 0 : Math.round(((t - .45) / .55) * 10);
-            if (st === "patiala") flare = t > .88 ? 0 : Math.round(Math.sin(Math.min(1, t / .88) * Math.PI) * 4) + 1;
-            if (st === "dhoti") flare = t > .85 ? 0 : Math.round(Math.sin(Math.min(1, t / .85) * Math.PI * .9) * 6);
-            let ra = FW, rb = -1;
-            for (let x = 0; x < FW; x++) if (cls[y * FW + x] === JEANS) { ra = Math.min(ra, x - 1); rb = Math.max(rb, x + 1); }
-            if (rb < 0) { // shoe rows: use the row above
-              continue;
-            }
-            const aa = Math.max(0, ra - flare), bb = Math.min(FW - 1, rb + flare);
+            if (st === "palazzo") flare = Math.round(t * 3);
+            if (st === "sharara") flare = t < .45 ? 0 : Math.round(((t - .45) / .55) * 7);
+            if (st === "patiala") flare = t > .9 ? 0 : Math.round(Math.sin(Math.min(1, t / .9) * Math.PI) * 2);
+            if (st === "dhoti") flare = t > .88 ? 0 : Math.round(Math.sin(Math.min(1, t / .88) * Math.PI * .9) * 3);
+            const aa = Math.max(0, sL[y] - flare), bb = Math.min(FW - 1, sR[y] + flare);
+            const midX = Math.round((aa + bb) / 2);
             for (let x = aa; x <= bb; x++) {
               const cc = cls[y * FW + x];
-              if (cc === SKIN || cc === TOP || (cc === SHOE && y > shoeTop + 1)) continue;
+              if (cc === SKIN || cc === TOP) continue;
+              if (cc === SHOE && y >= bottomY - 4) continue;
               if (x === aa || x === bb || y === bottomY) { set(x, y, outline, 1); continue; }
               let sh = 1;
-              if (x <= aa + 1 || x >= bb - 1) sh = .84;
-              if (split > 0 && y > split + 1 && Math.abs(x - midX) === 0 && st !== "sharara") sh = .62;   // the two legs
-              if ((st === "patiala" || st === "dhoti") && (x - aa) % 3 === 0) sh *= .84;                 // pleats / drape
-              if (st === "dhoti" && ((x + y) % 7 === 0)) sh *= .86;
-              if ((st === "patiala" || st === "dhoti") && t > .88) sh = (y % 2) ? .78 : .92;              // gathered cuff
-              if (bot.accent && st === "sharara" && y >= bottomY - 3) { set(x, y, hex(bot.accent), (x % 2) ? 1 : .85); continue; }
+              if (x <= aa + 2) sh = .9;                                     // light from the right, soft shadow left
+              if (x === bb - 1) sh = .92;
+              if (y >= bottomY - 1) sh = .86;
+              if (st !== "sharara" && t > .35 && x === midX) sh = .84;        // soft fold between the legs
+              if ((st === "patiala" || st === "dhoti") && t < .9 && (x - aa) % 5 === 0 && x > aa + 2 && x < bb - 2) sh *= .9;  // a few pleats
+              if ((st === "patiala" || st === "dhoti") && t >= .9) sh = (y % 2) ? .84 : .95;  // gathered cuff
+              if (bot.accent && st === "sharara" && y >= bottomY - 3) { set(x, y, hex(bot.accent), (x % 2) ? 1 : .88); continue; }
               if (bot.accent && st === "palazzo" && bot.pattern === "print" && (x * 7 + y * 11) % 19 === 0) { set(x, y, hex(bot.accent), 1); continue; }
               set(x, y, c, sh);
             }
           }
-          // any leftover jeans pixels (under the hands etc.)
-          for (let y = 0; y < H; y++) for (let x = 0; x < FW; x++) if (cls[y * FW + x] === JEANS) set(x, y, c, shadeOf(x, y, JEANS));
+          // any leftover jeans pixels outside the new shape: flat fabric, no old seams showing
+          for (let y = 0; y < H; y++) for (let x = 0; x < FW; x++) if (cls[y * FW + x] === JEANS && out[at(x, y) + 3] === 0 && y < legTop) set(x, y, c, 1);
         }
       }
       // shoes

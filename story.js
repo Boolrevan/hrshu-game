@@ -142,7 +142,6 @@ const MENU = {
   question: "hi pilluu ♡ how are you feeling today?",
   options: [
     { label: "i'm mad at you",  goto: "mad" },
-    { label: "i'm hungry",      goto: "hungry" },
     { label: "my mood is off",  goto: "moodoff" },
     { label: "i wanna see you", goto: "meet" }
   ]

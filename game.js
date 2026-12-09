@@ -25,11 +25,16 @@ class Boot extends Phaser.Scene {
     Object.values(SCENES).forEach(s => this.load.image(s.bg, `assets/${s.bg}.jpg`));
     this.load.image(TITLE.bg, `assets/${TITLE.bg}.jpg`);
     this.load.spritesheet("him", "assets/him.png", { frameWidth: FW, frameHeight: FH });
-    this.load.spritesheet("her", "assets/her.png", { frameWidth: FW, frameHeight: FH });
+    this.load.image("her_base", "assets/her.png");
+    ["pillu", "aadesh"].forEach(k => this.load.spritesheet("cat_" + k, `assets/cat_${k}.png`, { frameWidth: 64, frameHeight: 64 }));
+    Object.values(PET.places).forEach(p => this.load.image(p.bg, `assets/${p.bg}.jpg`));
+    ["bowl0", "bowl1", "box_back", "box_front", "feather", "brush", "heart"].concat(HATS.filter(Boolean)).forEach(k => this.load.image(k, `assets/${k}.png`));
     const t = this.add.text(W / 2, H / 2, "loading... ✿", { fontFamily: "VT323", fontSize: 40, color: "#9c5368" }).setOrigin(.5);
     this.load.on("progress", p => t.setText(`loading... ${Math.round(p * 100)}% ✿`));
   }
   create() {
+    Wardrobe.init(this);
+    ["pillu", "aadesh"].forEach(k => this.anims.create({ key: k + "-walk", frames: this.anims.generateFrameNumbers("cat_" + k, { frames: [4, 5, 6, 7, 8, 9, 10, 11] }), frameRate: 9, repeat: -1 }));
     ["him", "her"].forEach(k => this.anims.create({ key: k + "-walk", frames: this.anims.generateFrameNumbers(k, { frames: WALK }), frameRate: 11, repeat: -1 }));
     makeAmbientTextures(this);
     this.scene.start("Title");
@@ -238,11 +243,16 @@ async function showMenu() {
   }
 
   if (a.goto === "hungry" || a.goto === "moodoff") {
+    if (a.goto === "moodoff" && MOODOFF.pet) {
+      // "pet the cats" lives in the mood-off list
+    }
     const cfg = a.goto === "hungry" ? HUNGRY : MOODOFF, key = a.goto === "hungry" ? "food" : "need";
     const opts = cfg.options.map(o => ({ label: o, onPick: () => openLink(waLink(fill(cfg.message, { [key]: o }))) }));
+    if (cfg.pet) opts.unshift({ label: cfg.pet, pet: true });
     opts.push({ label: "← back", back: true });
     const p = await UI.ask(cfg.question, opts, { pos: "bottom", t: cfg.title });
     if (!alive()) return;
+    if (p.pet) return openPet();
     if (!p.back) { await UI.say(NAMES.me, cfg.reply, cfg.title); if (!alive()) return; }
     return showMenu();
   }
@@ -374,6 +384,16 @@ document.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click"
   e.stopPropagation();
   const k = b.dataset.open;
   if (k === "play") return;
+  if (current && current.key === "pet" && k !== "memories") return;
+  if (k === "cat" || k === "wardrobe") {
+    if (busy && UI.isOpen() && current && current.key !== "title") return;
+    if (k === "cat") return openPet();
+    menuToken++; UI.hide();
+    const changed = await Wardrobe.open();
+    if (current && current.key === "title" && started) showMenu();
+    return;
+  }
+  if (k === "memories") { await showMemories(); return; }
   const onTitle = current && current.key === "title";
   if (busy && UI.isOpen() && !onTitle) return;          // don't interrupt dialogue
   if (onTitle) menuToken++;
@@ -392,5 +412,5 @@ tick(); setInterval(tick, 20000);
 new Phaser.Game({
   type: Phaser.AUTO, parent: "game", backgroundColor: "#f3c6d3", pixelArt: true,
   scale: { mode: Phaser.Scale.RESIZE, width: window.innerWidth, height: window.innerHeight },
-  scene: [Boot, Title, World]
+  scene: [Boot, Title, World, Pet]
 });

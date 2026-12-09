@@ -24,6 +24,7 @@
     <div class="icons">
       <button class="icon" data-open="cat"><img src="assets/icon_cat.png" alt=""><span>pilluu</span></button>
       <button class="icon" data-open="memories"><img src="assets/icon_folder.png" alt=""><span>memories</span></button>
+      <button class="icon" data-open="wardrobe"><img src="assets/icon_wardrobe.png" alt=""><span>wardrobe.exe</span></button>
       <button class="icon" data-open="lily"><img src="assets/icon_lily.png" alt=""><span>lily.png</span></button>
     </div>
   </div>
@@ -38,6 +39,53 @@
       <div id="win-buttons"></div>
       <div id="win-next" class="hidden">▼</div>
     </div>
+  </div>
+
+  <!-- cat room -->
+  <div id="pet-ui" class="hidden">
+    <div id="pet-meter" class="win mini">
+      <div class="titlebar"><span id="pet-meter-title">pillu.exe</span><span class="tb-btns"><i>_</i><i>□</i><i>×</i></span></div>
+      <div class="win-body"><span id="pet-meter-name">pillu ♡</span><span id="pet-meter-hearts"></span></div>
+    </div>
+    <div id="pet-bar">
+      <button data-t="pet">♡ pet</button>
+      <button data-t="food">🐟 food</button>
+      <button data-t="laser">• laser</button>
+      <button data-t="feather">➶ feather</button>
+      <button data-t="box">▣ box</button>
+      <button data-t="brush">✦ brush</button>
+      <button data-t="hat">🎀 hat</button>
+      <button data-t="photo">📷 photo</button>
+      <button data-t="place">☾ place</button>
+      <button data-t="cat">⇄ cat</button>
+      <button data-t="back">← back</button>
+    </div>
+    <div id="pet-toast"></div>
+  </div>
+  <div id="pet-pick" class="win center hidden">
+    <div class="titlebar"><span>pilluu.exe</span><span class="tb-btns"><i>_</i><i>□</i><i id="pet-pick-x">×</i></span></div>
+    <div class="win-body">
+      <div id="pet-pick-q">who do you wanna pet?</div>
+      <div class="pick-cards">
+        <button data-who="pillu"><canvas data-cat="pillu" width="64" height="64"></canvas><b>pillu</b><small>(that's you)</small></button>
+        <button data-who="aadesh"><canvas data-cat="aadesh" width="64" height="64"></canvas><b>aadesh</b><small>(big orange boy)</small></button>
+        <button data-who="both"><span class="two"><canvas data-cat="pillu" width="64" height="64"></canvas><canvas data-cat="aadesh" width="64" height="64"></canvas></span><b>both</b><small>(together ♡)</small></button>
+      </div>
+    </div>
+  </div>
+  <div id="wardrobe" class="win center hidden">
+    <div class="titlebar"><span>wardrobe.exe</span><span class="tb-btns"><i>_</i><i>□</i><i id="wd-x">×</i></span></div>
+    <div class="win-body wd">
+      <canvas id="wd-view" width="121" height="200"></canvas>
+      <div class="wd-side">
+        <div id="wd-rows"></div>
+        <div class="wd-btns"><button id="wd-reset">today's outfit</button><button id="wd-wear" class="yes">wear it ♡</button></div>
+      </div>
+    </div>
+  </div>
+  <div id="memories" class="win center hidden">
+    <div class="titlebar"><span>memories</span><span class="tb-btns"><i>_</i><i>□</i><i id="mem-x">×</i></span></div>
+    <div class="win-body"><div id="mem-grid"></div></div>
   </div>
 
   <!-- mobile controls -->
@@ -65,6 +113,8 @@
 <script src="lib/phaser.min.js"></script>
 <script src="story.js"></script>
 <script src="ui.js"></script>
+<script src="wardrobe.js"></script>
+<script src="pet.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

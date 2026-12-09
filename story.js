@@ -61,7 +61,7 @@ const SCENES = {
           { who: "me", text: "okay okay. let me make it up to you." },
           { her: 1 }, { me: 0 },
           { choice: "So... where do you want to go?", options: [
-              { label: "To my place",  goto: "myplace" },
+              { label: "aadesh's place", goto: "myplace" },
               { label: "Arcade",       goto: "arcade" },
               { label: "Marine Lines", goto: "marinelines" },
               { label: "Museum",       goto: "museum" }
@@ -161,6 +161,7 @@ const HUNGRY = {
 const MOODOFF = {
   title: "cloudy.exe",
   question: "aww. what would help right now?",
+  pet: "pet the cats ♡",          // opens the cat room (set to "" to hide)
   options: ["call me", "send me memes", "come over", "just a hug"],
   reply: "telling him right now ♡",
   message: "pilluu's mood is off 🌧 she needs: {need}."
@@ -199,4 +200,66 @@ const POPUPS = {
   memories: { title: "memories", text: "(photos coming soon)" },
   lily: { title: "lily.png", text: "your flower ✿" },
   letter: { title: "letter.txt", text: "(write your letter here)" }
+};
+
+/* ---------------- pet the cats ----------------
+   Opens from the black cat icon on the desktop, or "pet the cats" in mood off.
+   Day (6am-6pm on her clock) = meadow, night = rooftop. */
+const PET = {
+  cats: {
+    pillu:  { name: "pillu",  sub: "(that's you)",     scale: 3.2 },
+    aadesh: { name: "aadesh", sub: "(big orange boy)", scale: 3.2 }
+  },
+  places: {
+    meadow: { bg: "bg_meadow", ground: 655, minX: 120, maxX: 1250 },
+    roof:   { bg: "bg_roof",   ground: 650, minX: 90,  maxX: 1290 }
+  },
+  picker: "who do you wanna pet?",
+  purrs: ["prrr ♡", "mrrp!", "more pls", "thank u ♡", "*happy blink*", "prrrrrr"],
+  sleepy: "zzz",
+  fed: "nom nom ♡",
+  photoSaved: "saved to memories ♡",
+  photoCaption: "pillu & aadesh ♡"
+};
+
+/* ---------------- her wardrobe ----------------
+   wardrobe.exe on the desktop. The first item in each list is what she wears now.
+   Glasses, hair and skin never change. `unlock` items open up by playing:
+     pet10 = pet the cats 10 times, photo = take a polaroid,
+     fed3 = feed them 3 times, cuddle = both cats nap together.
+   Colours are hex. length = how far a kurta goes past the waist (0 = top).
+   sleeves: 0 none, 8 short, 22 three-quarter, 34 full.
+   pattern: "" plain, "stripes", "print" (little motifs), "embroidery", "ribbed", "frills" */
+const WARDROBE = {
+  top: [
+    { name: "butter top",       color: "" },
+    { name: "printed kurta",    color: "#f1e3c0", accent: "#d9a630", pattern: "print",      length: 30, sleeves: 22 },
+    { name: "navy kurta",       color: "#23345c", accent: "#d8b04a", pattern: "embroidery", length: 34, sleeves: 34, unlock: "pet10", hint: "pet the cats 10 times" },
+    { name: "mint kurta",       color: "#e6efd6", accent: "#e8a0b4", pattern: "embroidery", length: 30, sleeves: 0 },
+    { name: "white tank",       color: "#f4f1ea" },
+    { name: "striped tee",      color: "#f5f3f7", accent: "#9f97c9", pattern: "stripes", sleeves: 8 },
+    { name: "vanilla knit",     color: "#f3e5a8", pattern: "ribbed", sleeves: 34, unlock: "photo", hint: "take a polaroid of the cats" },
+    { name: "pink kurti",       color: "#f2d9d4", accent: "#c98a9c", pattern: "embroidery", length: 14, sleeves: 22 },
+    { name: "frilly blouse",    color: "#fbf8f4", pattern: "frills", sleeves: 22, unlock: "fed3", hint: "feed the cats 3 times" },
+    { name: "black top",        color: "#232026", sleeves: 8, unlock: "cuddle", hint: "watch both cats nap together" }
+  ],
+  bottom: [
+    { name: "light jeans",      color: "" },
+    { name: "grey jeans",       color: "#7d8696" },
+    { name: "taupe trousers",   color: "#a89886" },
+    { name: "white pants",      color: "#efebe3" },
+    { name: "black pants",      color: "#2a2830" }
+  ],
+  shoes: [
+    { name: "white sneakers",   color: "" },
+    { name: "tan kolhapuris",   color: "#b07a45" },
+    { name: "black flats",      color: "#2a2428" },
+    { name: "pink sneakers",    color: "#f0a6bf" }
+  ],
+  extra: [
+    { name: "just the hoops" },
+    { name: "lily clip" },
+    { name: "pink bow" },
+    { name: "gold necklace" }
+  ]
 };

@@ -258,8 +258,7 @@ const WARDROBE = {
   ],
   extra: [
     { name: "just the hoops" },
-    { name: "lily clip" },
-    { name: "pink bow" },
-    { name: "gold necklace" }
+    { name: "gold necklace" },
+    { name: "pink tote" }
   ]
 };

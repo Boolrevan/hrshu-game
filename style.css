@@ -168,7 +168,7 @@ body.brushing #game canvas{cursor:url(assets/brush.png) 2 6, auto}
 .pick-cards small{font-size:15px;color:#9a8a92}
 #wardrobe{width:min(600px,94vw)}
 .wd{display:flex;gap:12px;align-items:center}
-#wd-view{width:121px;height:200px;image-rendering:pixelated;background:linear-gradient(#fde8ef,#f7d6e1);border:2px solid var(--line);flex:none}
+#wd-view{width:132px;height:240px;image-rendering:pixelated;background:linear-gradient(#fde8ef,#f7d6e1);border:2px solid var(--line);flex:none}
 .wd-side{flex:1;min-width:0}
 .wd-row{display:flex;align-items:center;gap:6px;margin:6px 0;font-size:20px}
 .wd-slot{width:58px;color:var(--pink-d)}
@@ -190,7 +190,7 @@ body.brushing #game canvas{cursor:url(assets/brush.png) 2 6, auto}
   .pick-cards canvas{width:56px;height:56px}
   .pick-cards button{min-width:96px;padding:4px}
   #pet-pick-q{font-size:20px;margin-bottom:6px}
-  #wd-view{width:90px;height:150px}
+  #wd-view{width:88px;height:160px}
   .wd-row{font-size:17px;margin:3px 0}
 }
 #pet-meter-name{white-space:nowrap;margin-right:8px}

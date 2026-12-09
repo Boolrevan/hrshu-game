@@ -121,7 +121,7 @@ class Pet extends Phaser.Scene {
     current = this; this.key = "pet";
     busy = true; setControls(false); UI.hint(null); UI.hide();
     ["title", "desktop"].forEach(id => $(id).classList.add("hidden"));
-    $("pet-ui").classList.remove("hidden");
+    $("pet-ui").classList.remove("hidden"); $("pet-meter").classList.remove("hidden");
     const hr = new Date().getHours();
     this.night = hr < 6 || hr >= 18;
     this.placeKey = PS.get("petPlace", null) || (this.night ? "roof" : "meadow");

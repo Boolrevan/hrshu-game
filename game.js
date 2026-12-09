@@ -440,6 +440,20 @@ SM.querySelectorAll("[data-sm]").forEach(b => b.addEventListener("click", async 
   }
 }));
 
+/* title-bar buttons: × closes, _ does the same, □ is just for looks */
+document.addEventListener("click", e => {
+  const i = e.target.closest && e.target.closest(".tb-btns i"); if (!i) return;
+  const all = [...i.parentNode.children], x = all[all.length - 1];
+  if (i === all[0] && x !== i) x.click();
+}, true);
+$("win-x").addEventListener("click", e => {
+  e.stopPropagation();
+  if (UI.close()) return;
+  if (current && current.key === "title") { menuToken++; UI.hide(); if (started) showMenu(); return; }
+  goHome();
+});
+$("pet-meter-x").addEventListener("click", e => { e.stopPropagation(); $("pet-meter").classList.add("hidden"); });
+
 /* clock */
 function tick() { $("clock").textContent = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }
 tick(); setInterval(tick, 20000);

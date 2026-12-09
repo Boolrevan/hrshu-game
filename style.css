@@ -206,3 +206,6 @@ body.brushing #game canvas{cursor:url(assets/brush.png) 2 6, auto}
 #startmenu button:hover,#startmenu button:focus{background:#a8558a;color:#fff;outline:none}
 #startmenu hr{border:0;border-top:1px solid var(--grey-d);border-bottom:1px solid var(--grey-l);margin:3px 2px}
 #start.on{border-color:var(--grey-d) var(--grey-l) var(--grey-l) var(--grey-d)}
+
+.tb-btns i{cursor:pointer}
+.tb-btns i:nth-child(2){cursor:default}

@@ -108,8 +108,15 @@ const UI = (() => {
     else if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); nav.pick(); }
   });
 
+  /* × on the dialogue window: a line → next line, a single button → press it; returns false when there's a real choice */
+  function close() {
+    if (advance) { advance(); return true; }
+    const bs = buttons.querySelectorAll("button");
+    if (bs.length === 1) { bs[0].click(); return true; }
+    return false;
+  }
   function hint(str) { const h = $("hint"); if (!str) h.classList.add("hidden"); else { h.textContent = str; h.classList.remove("hidden"); } }
   function fade(on) { $("fade").classList.toggle("on", on); return new Promise(r => setTimeout(r, 650)); }
 
-  return { say, ask, form, setMode, hide, isOpen, hint, fade, isTalking: () => !!advance };
+  return { say, ask, form, setMode, hide, isOpen, hint, fade, isTalking: () => !!advance, close };
 })();

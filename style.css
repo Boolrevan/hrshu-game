@@ -179,10 +179,8 @@ body.brushing #game canvas{cursor:url(assets/brush.png) 2 6, auto}
 .wd-btns button{flex:1;font-size:19px;padding:4px;background:var(--lav);border:2px solid;border-color:var(--grey-l) var(--grey-d) var(--grey-d) var(--grey-l)}
 .wd-btns button.yes{background:var(--yes)}
 .wd-btns button:disabled{opacity:.45}
-#memories{width:min(640px,94vw)}
-#mem-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;max-height:60vh;overflow:auto;font-size:20px;color:var(--pink-d)}
-#mem-grid img{width:100%;box-shadow:2px 2px 0 rgba(0,0,0,.25);transform:rotate(-1.5deg)}
-#mem-grid img:nth-child(even){transform:rotate(1.5deg)}
+#memories{width:min(760px,94vw)}
+#mem-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;max-height:62vh;overflow:auto;font-size:20px;color:var(--pink-d)}
 @media (max-height:520px){
   #pet-bar{bottom:44px;gap:4px}
   #pet-bar button{font-size:14px;padding:1px 5px}
@@ -209,3 +207,18 @@ body.brushing #game canvas{cursor:url(assets/brush.png) 2 6, auto}
 
 .tb-btns i{cursor:pointer}
 .tb-btns i:nth-child(2){cursor:default}
+
+/* memories: places + polaroids, tap to enlarge */
+#mem-grid .mem-head{grid-column:1/-1;margin:4px 0 0;font-weight:normal;font-size:22px;color:var(--pink-d);border-bottom:2px dotted #e3b5c4}
+#mem-grid .mem-empty{grid-column:1/-1;margin:0}
+.mem-card{margin:0;background:#fff;padding:6px 6px 4px;box-shadow:2px 2px 0 rgba(0,0,0,.25);transform:rotate(-1.5deg);cursor:pointer;transition:transform .15s}
+.mem-card:nth-of-type(even){transform:rotate(1.5deg)}
+.mem-card:hover{transform:rotate(0) scale(1.04)}
+.mem-card img{width:100%;display:block;image-rendering:pixelated}
+.mem-card figcaption{font-size:17px;line-height:1.05;color:#7d4a5c;text-align:center;padding-top:4px}
+#mem-big{position:absolute;inset:0;z-index:60;background:rgba(60,30,45,.55);display:flex;align-items:center;justify-content:center}
+#mem-big .win{position:relative;left:auto;transform:none;width:min(820px,94vw,calc((100vh - 120px) * 1.33 + 30px))}
+#mem-big-img{width:100%;display:block;image-rendering:pixelated;max-height:68vh;object-fit:contain}
+#mem-big-t{font-size:26px;color:#7d4a5c;text-align:center;margin-top:8px}
+#mem-big-s{font-size:19px;color:#a06a80;text-align:center}
+#mem-big .win-body{padding:10px 12px 12px}

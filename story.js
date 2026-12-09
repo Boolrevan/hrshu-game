@@ -279,3 +279,18 @@ const WARDROBE = {
     { name: "pink tote" }
   ]
 };
+
+/* ---------------- memories: our places ----------------
+   Shown first in the memories folder. Tap one to see it big. */
+const MEMORIES = [
+  { img: "assets/mem/siddhi.jpg",  title: "platform 5, dadar → bappa", sub: "nov 26 · you in the white floral kurta, me there an hour early" },
+  { img: "assets/mem/park.jpg",    title: "the fine i still owe you", sub: "national park, borivali · next time i'm paying" },
+  { img: "assets/mem/bandra.jpg",  title: "pick-up point: bandra", sub: "hill road shopping date, then the sea at carter road" },
+  { img: "assets/mem/momos.jpg",   title: "momos khane ka mann", sub: "by the station · every. single. time." },
+  { img: "assets/mem/college.jpg", title: "show me your college", sub: "me, waiting outside the gate for you" },
+  { img: "assets/mem/ganv.jpg",    title: "your ganv, at night", sub: "the terrace, the fairy lights, the marigold door" },
+  { img: "assets/mem/arcade.jpg",  title: "the arcade (it was closed 😭)", sub: "someday · i'm winning you the plushie" },
+  { img: "assets/mem/cst.jpg",     title: "thrifting at cst", sub: "someday · or a pottery class, you pick" },
+  { img: "assets/mem/inox.jpg",    title: "inox, then the park", sub: "someday · you choose the movie" },
+  { img: "assets/mem/colaba.jpg",  title: "colaba before your trip", sub: "someday · jacket, sweater, jhumkas" }
+];

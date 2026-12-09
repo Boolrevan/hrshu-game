@@ -389,12 +389,30 @@ async function openPet() {
   setTimeout(() => UI.fade(false), 150);
 }
 
-/* memories folder: polaroids from the cat room */
+/* memories folder: our places (MEMORIES in story.js) + polaroids from the cat room. Tap any to see it big. */
 function showMemories() {
   const list = PS.get("polaroids", []);
   const el = $("memories"), grid = $("mem-grid");
-  grid.innerHTML = list.length ? "" : "<p>no photos yet. take one in the cat room ♡</p>";
-  list.forEach(src => { const i = document.createElement("img"); i.src = src; grid.appendChild(i); });
+  grid.innerHTML = "";
+  const head = t => { const h = document.createElement("h4"); h.className = "mem-head"; h.textContent = t; grid.appendChild(h); };
+  const card = (src, title, sub) => {
+    const f = document.createElement("figure"); f.className = "mem-card";
+    const i = document.createElement("img"); i.src = src; i.loading = "lazy"; f.appendChild(i);
+    if (title) { const c = document.createElement("figcaption"); c.textContent = title; f.appendChild(c); }
+    f.onclick = e => { e.stopPropagation(); memBig(src, title, sub); };
+    grid.appendChild(f);
+  };
+  if (typeof MEMORIES !== "undefined" && MEMORIES.length) { head("our places \u2661"); MEMORIES.forEach(m => card(m.img, m.title, m.sub)); }
+  head("cat room polaroids");
+  if (!list.length) { const p = document.createElement("p"); p.className = "mem-empty"; p.textContent = "no photos yet. take one in the cat room \u2661"; grid.appendChild(p); }
+  list.forEach(src => card(src, "", ""));
   el.classList.remove("hidden");
-  return new Promise(res => { $("mem-x").onclick = () => { el.classList.add("hidden"); res(); }; });
+  return new Promise(res => { $("mem-x").onclick = () => { $("mem-big").classList.add("hidden"); el.classList.add("hidden"); res(); }; });
 }
+function memBig(src, title, sub) {
+  $("mem-big-img").src = src; $("mem-big-t").textContent = title || "polaroid"; $("mem-big-s").textContent = sub || "";
+  $("mem-big-title").textContent = "photo.png";
+  $("mem-big").classList.remove("hidden");
+}
+document.getElementById("mem-big-x").onclick = e => { e.stopPropagation(); document.getElementById("mem-big").classList.add("hidden"); };
+document.getElementById("mem-big").addEventListener("click", e => { if (e.target.id === "mem-big") e.target.classList.add("hidden"); });

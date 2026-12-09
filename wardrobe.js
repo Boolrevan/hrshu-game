@@ -103,7 +103,7 @@ const Wardrobe = (() => {
       // kurta length: a flat fabric panel from the waist down, drawn over the jeans
       if (topCol && hasTop && top.length) {
         let a0 = FW, b0 = -1;
-        for (let x = 0; x < FW; x++) if (cls[tY1 * FW + x] === TOP) { a0 = Math.min(a0, x); b0 = Math.max(b0, x); }
+        for (let y = Math.max(tY0, tY1 - 6); y <= tY1; y++) for (let x = 0; x < FW; x++) if (cls[y * FW + x] === TOP) { a0 = Math.min(a0, x); b0 = Math.max(b0, x); }
         const outline = [58, 40, 46], L = top.length;
         // erase the old waist seam: the top's hem shading, its outline and the jeans waistband
         for (let y = Math.max(tY0, tY1 - 3); y <= tY1; y++) {
@@ -115,8 +115,8 @@ const Wardrobe = (() => {
           const y = tY1 + k, flare = Math.floor(k / 8);
           // cover the whole body width on this row (pants and their outline), never less than the torso
           let ra = FW, rb = -1;
-          for (let x = 0; x < FW; x++) { const i = at(x, y); if (src[i + 3] > 0 && cls[y * FW + x] !== SKIN) { ra = Math.min(ra, x); rb = Math.max(rb, x); } }
-          const aa = Math.min(a0 - flare, ra), bb = Math.max(b0 + flare, rb);
+          for (let x = 0; x < FW; x++) if (cls[y * FW + x] === JEANS) { ra = Math.min(ra, x - 1); rb = Math.max(rb, x + 1); }
+          const aa = Math.max(a0 - flare - 2, Math.min(a0 - flare, ra)), bb = Math.min(b0 + flare + 2, Math.max(b0 + flare, rb));
           for (let x = Math.max(0, aa); x <= Math.min(FW - 1, bb); x++) {
             const c = cls[y * FW + x];
             if (c === SKIN || c === SHOE) continue;          // hands stay in front
@@ -131,20 +131,68 @@ const Wardrobe = (() => {
         }
       }
 
-      // sleeves: skin outside the torso span, from the shoulder down
+      // sleeves: near the neckline only the arms outside the body (keeps the neck opening), lower down every bit of arm
       if (topCol && hasTop && top.sleeves) {
         for (let y = tY0; y < Math.min(H, tY0 + top.sleeves); y++) {
           let a = FW, b = -1;
           for (let x = 0; x < FW; x++) { const c = cls[y * FW + x]; if (c === TOP || c === JEANS) { a = Math.min(a, x); b = Math.max(b, x); } }
-          if (b < 0) continue;
-          for (let x = 0; x < FW; x++) if (cls[y * FW + x] === SKIN && (x < a || x > b)) topPixel(x, y, .92);
+          for (let x = 0; x < FW; x++) if (cls[y * FW + x] === SKIN && (y >= tY0 + 9 || b < 0 || x < a || x > b)) { cls[y * FW + x] = TOP; topPixel(x, y, .92); }
         }
       }
 
       // bottoms
+      let shoeTop = H; for (let y = 0; y < H && shoeTop === H; y++) for (let x = 0; x < FW; x++) if (cls[y * FW + x] === SHOE) { shoeTop = y; break; }
+      let legTop = -1; for (let y = tY1 + 1; y < shoeTop && legTop < 0; y++) for (let x = 0; x < FW; x++) if (cls[y * FW + x] === JEANS) { legTop = y; break; }
       if (bot.color) {
-        const c = hex(bot.color);
-        for (let y = 0; y < H; y++) for (let x = 0; x < FW; x++) if (cls[y * FW + x] === JEANS) set(x, y, c, shadeOf(x, y, JEANS));
+        const c = hex(bot.color), st = bot.style || "straight";
+        const outline = [44, 34, 40];
+        if (st === "straight" || st === "churidar" || st === "cigarette") {
+          for (let y = 0; y < H; y++) for (let x = 0; x < FW; x++) if (cls[y * FW + x] === JEANS) {
+            let sh = shadeOf(x, y, JEANS);
+            if (st === "churidar" && y > shoeTop - 11 && (y % 3 === 0)) sh *= .88;   // bunching at the ankle
+            set(x, y, c, sh);
+          }
+        } else if (legTop > 0) {
+          // wide / flared shapes: rebuild each row of the legs
+          // where the legs split (first row with a see-through gap between them)
+          let split = -1, midX = Math.round(FW / 2);
+          for (let y = legTop; y < shoeTop && split < 0; y++) {
+            let ra = FW, rb = -1; for (let x = 0; x < FW; x++) if (src[at(x, y) + 3] > 0 && cls[y * FW + x] !== SKIN) { ra = Math.min(ra, x); rb = Math.max(rb, x); }
+            for (let x = ra + 1; x < rb; x++) if (src[at(x, y) + 3] === 0) { split = y; midX = x; break; }
+          }
+          const bottomY = Math.min(H - 1, shoeTop + (st === "palazzo" || st === "sharara" ? 2 : 0));
+          const span = bottomY - legTop;
+          for (let y = legTop; y <= bottomY; y++) {
+            const t = (y - legTop) / span;
+            let flare = 0;
+            if (st === "palazzo") flare = Math.round(t * 5);
+            if (st === "sharara") flare = t < .45 ? 0 : Math.round(((t - .45) / .55) * 10);
+            if (st === "patiala") flare = t > .88 ? 0 : Math.round(Math.sin(Math.min(1, t / .88) * Math.PI) * 4) + 1;
+            if (st === "dhoti") flare = t > .85 ? 0 : Math.round(Math.sin(Math.min(1, t / .85) * Math.PI * .9) * 6);
+            let ra = FW, rb = -1;
+            for (let x = 0; x < FW; x++) if (cls[y * FW + x] === JEANS) { ra = Math.min(ra, x - 1); rb = Math.max(rb, x + 1); }
+            if (rb < 0) { // shoe rows: use the row above
+              continue;
+            }
+            const aa = Math.max(0, ra - flare), bb = Math.min(FW - 1, rb + flare);
+            for (let x = aa; x <= bb; x++) {
+              const cc = cls[y * FW + x];
+              if (cc === SKIN || cc === TOP || (cc === SHOE && y > shoeTop + 1)) continue;
+              if (x === aa || x === bb || y === bottomY) { set(x, y, outline, 1); continue; }
+              let sh = 1;
+              if (x <= aa + 1 || x >= bb - 1) sh = .84;
+              if (split > 0 && y > split + 1 && Math.abs(x - midX) === 0 && st !== "sharara") sh = .62;   // the two legs
+              if ((st === "patiala" || st === "dhoti") && (x - aa) % 3 === 0) sh *= .84;                 // pleats / drape
+              if (st === "dhoti" && ((x + y) % 7 === 0)) sh *= .86;
+              if ((st === "patiala" || st === "dhoti") && t > .88) sh = (y % 2) ? .78 : .92;              // gathered cuff
+              if (bot.accent && st === "sharara" && y >= bottomY - 3) { set(x, y, hex(bot.accent), (x % 2) ? 1 : .85); continue; }
+              if (bot.accent && st === "palazzo" && bot.pattern === "print" && (x * 7 + y * 11) % 19 === 0) { set(x, y, hex(bot.accent), 1); continue; }
+              set(x, y, c, sh);
+            }
+          }
+          // any leftover jeans pixels (under the hands etc.)
+          for (let y = 0; y < H; y++) for (let x = 0; x < FW; x++) if (cls[y * FW + x] === JEANS) set(x, y, c, shadeOf(x, y, JEANS));
+        }
       }
       // shoes
       if (sho.color) {
@@ -160,6 +208,47 @@ const Wardrobe = (() => {
         for (let x = 0; x < FW; x++) for (let y = hy; y < hy + 14; y++) if (cls[y * FW + x] === HAIR) { hx0 = Math.min(hx0, x); hx1 = Math.max(hx1, x); }
       }
       const dot = (x, y, col) => { if (x >= 0 && x < FW && y >= 0 && y < H) set(x, y, hex(col), 1); };
+      // hands: lowest skin on each side of the body, below the top
+      const cx0 = hasTop ? Math.round((tY0 + tY1) / 2) : 0;
+      let torsoA = FW, torsoB = -1; if (hasTop) for (let x = 0; x < FW; x++) if (cls[tY1 * FW + x] === TOP) { torsoA = Math.min(torsoA, x); torsoB = Math.max(torsoB, x); }
+      const mid = (torsoA + torsoB) / 2;
+      const hand = side => { let hy2 = -1, hx = -1; for (let y = tY0 + 10; y < shoeTop - 6; y++) for (let x = 0; x < FW; x++) if (cls[y * FW + x] === SKIN && (side < 0 ? x < mid : x >= mid)) { if (y > hy2) { hy2 = y; hx = x; } } return hy2 < 0 ? null : { x: hx, y: hy2 }; };
+      const wrist = (h, col1, col2) => { if (!h) return; const y = h.y - 7; for (let x = 0; x < FW; x++) { if (Math.abs(x - h.x) > 4) continue; if (cls[y * FW + x] === SKIN) dot(x, y, col1); if (cls[(y + 1) * FW + x] === SKIN && col2) dot(x, y + 1, col2); } };
+      if (ext.name === "glass bangles" && hasTop) { wrist(hand(-1), "#d8436e", "#e9b23d"); wrist(hand(1), "#e9b23d", "#d8436e"); }
+      if (ext.name === "gold kadas" && hasTop) { wrist(hand(-1), "#e2b545", "#b8862b"); wrist(hand(1), "#e2b545", "#b8862b"); }
+      if (ext.name === "little watch" && hasTop) { const h = hand(-1); wrist(h, "#6b4a32", null); if (h) dot(h.x, h.y - 7, "#f1d27a"); }
+      if (ext.name === "dupatta" && hasTop) {
+        // a soft pink dupatta over her left shoulder, falling down her back and across to the hip
+        const col = "#f4a7bf", edge = "#d9a630";
+        for (let y = tY0; y < Math.min(shoeTop - 10, tY0 + 70); y++) for (let x = torsoA - 4; x <= torsoA - 1; x++) dot(x, y, x === torsoA - 4 ? edge : col);
+        for (let y = tY0; y <= tY1 + 4; y++) {
+          const cx = Math.round(torsoA + (y - tY0) * ((torsoB - torsoA) / Math.max(1, tY1 + 4 - tY0)));
+          for (let x = cx - 2; x <= cx + 2; x++) { if (x < 0 || x >= FW || src[at(x, y) + 3] === 0) continue; dot(x, y, Math.abs(x - cx) === 2 ? edge : col); }
+        }
+      }
+      if (ext.name === "potli bag" && hasTop) {
+        const h = hand(1); if (h) {
+          for (let k = 1; k <= 3; k++) dot(h.x, h.y + k, "#b8862b");
+          const by = h.y + 4;
+          for (let y = by; y < by + 8; y++) for (let x = h.x - 3 - (y > by + 1 ? 1 : 0); x <= h.x + 3 + (y > by + 1 ? 1 : 0); x++) {
+            const e = y === by + 7 || x === h.x - 4 || x === h.x + 4 || (y === by && Math.abs(x - h.x) === 3);
+            dot(x, y, e ? "#7a2c47" : y === by + 1 ? "#e2b545" : (x + y) % 3 ? "#b33b64" : "#e9b23d");
+          }
+        }
+      }
+      if (ext.name === "jhola bag" && hasTop) {
+        const bx = torsoB - 3, by = tY1 - 2;
+        for (let y = tY0 + 1; y < by; y++) { dot(bx + 2, y, "#8a5a3c"); }
+        for (let y = by; y < by + 18; y++) for (let x = bx; x < bx + 12; x++) {
+          const e = y === by + 17 || x === bx || x === bx + 11 || y === by;
+          dot(x, y, e ? "#5e3d2a" : (y - by) % 6 < 2 ? "#c9573e" : ((x - bx) % 4 === 1 ? "#e9c46a" : "#f0e2c4"));
+        }
+      }
+      if (ext.name === "sling bag" && hasTop) {
+        for (let y = tY0; y <= tY1; y++) { const x = Math.round(torsoB - (y - tY0) * ((torsoB - torsoA) / Math.max(1, tY1 - tY0))); dot(x, y, "#3b2a30"); }
+        const bx = torsoA - 3, by = tY1 - 1;
+        for (let y = by; y < by + 8; y++) for (let x = bx; x < bx + 8; x++) dot(x, y, y === by || y === by + 7 || x === bx || x === bx + 7 ? "#2b1e23" : y === by + 2 ? "#e2b545" : "#6e3b4e");
+      }
       if (ext.name === "pink tote" && hasTop) {
         let b0 = -1; for (let x = 0; x < FW; x++) if (cls[tY1 * FW + x] === TOP) b0 = Math.max(b0, x);
         const bx = b0 - 2, by = tY1 - 4;
@@ -226,5 +315,6 @@ const Wardrobe = (() => {
     });
   }
 
-  return { init, open, unlock, unlocks: () => unlocks };
+  const _try = o => { outfit = { top: 0, bottom: 0, shoes: 0, extra: 0, ...o }; paint(); return tex.getSourceImage().toDataURL(); };
+  return { init, open, unlock, unlocks: () => unlocks, _try };
 })();

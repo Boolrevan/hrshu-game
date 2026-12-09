@@ -248,7 +248,17 @@ const WARDROBE = {
     { name: "grey jeans",       color: "#7d8696" },
     { name: "taupe trousers",   color: "#a89886" },
     { name: "white pants",      color: "#efebe3" },
-    { name: "black pants",      color: "#2a2830" }
+    { name: "black pants",      color: "#2a2830" },
+    { name: "white palazzo",    color: "#f3efe6", style: "palazzo" },
+    { name: "mustard palazzo",  color: "#d9a630", style: "palazzo" },
+    { name: "printed palazzo",  color: "#f2d9d4", accent: "#c95d86", pattern: "print", style: "palazzo" },
+    { name: "white churidar",   color: "#f4f1ea", style: "churidar" },
+    { name: "pink churidar",    color: "#efb1c4", style: "churidar" },
+    { name: "beige cigarette",  color: "#d8c7a8", style: "cigarette" },
+    { name: "navy cigarette",   color: "#2b3a63", style: "cigarette" },
+    { name: "gold sharara",     color: "#e7c873", accent: "#b8862b", style: "sharara", unlock: "pet10", hint: "pet the cats 10 times" },
+    { name: "pink patiala",     color: "#f39ab8", style: "patiala" },
+    { name: "rust dhoti pants", color: "#b5583a", style: "dhoti", unlock: "fed3", hint: "feed the cats 3 times" }
   ],
   shoes: [
     { name: "white sneakers",   color: "" },
@@ -259,6 +269,13 @@ const WARDROBE = {
   extra: [
     { name: "just the hoops" },
     { name: "gold necklace" },
+    { name: "dupatta" },
+    { name: "glass bangles" },
+    { name: "gold kadas" },
+    { name: "little watch" },
+    { name: "potli bag" },
+    { name: "jhola bag" },
+    { name: "sling bag" },
     { name: "pink tote" }
   ]
 };

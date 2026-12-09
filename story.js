@@ -61,10 +61,9 @@ const SCENES = {
           { who: "me", text: "okay okay. let me make it up to you." },
           { her: 1 }, { me: 0 },
           { choice: "So... where do you want to go?", options: [
-              { label: "aadesh's place", goto: "myplace" },
-              { label: "Arcade",       goto: "arcade" },
-              { label: "Marine Lines", goto: "marinelines" },
-              { label: "Museum",       goto: "museum" }
+              { label: "somewhere we haven't been", goto: "@notyet" },
+              { label: "somewhere we've been",      goto: "@been" },
+              { label: "surprise me",               goto: "@surprise" }
           ] }
         ] }
     ]
@@ -125,8 +124,78 @@ const SCENES = {
           { her: 2 }, { who: "her", text: "(placeholder) stoppp." },
           { end: true } ] }
     ]
+  },
+  /* ---------- new places (Aadesh writes the lines) ---------- */
+  momos: {
+    bg: "p_momos", bgScale: 1.3, groundY: 668, walk: [100, 1480], ambient: ["motes"],
+    her: { x: 300, frame: 1 }, him: { x: 210, follow: true },
+    hint: "look around ◀ ▶",
+    spots: [ { x: 1420, range: 120, label: "head back", script: [ { end: true } ] } ]
+  },
+
+  college: {
+    bg: "p_college", bgScale: 1.3, groundY: 668, walk: [100, 1480], ambient: ["petals", "birds"],
+    her: { x: 300, frame: 1 }, him: { x: 210, follow: true },
+    hint: "look around ◀ ▶",
+    spots: [ { x: 1420, range: 120, label: "head back", script: [ { end: true } ] } ]
+  },
+
+  arcade2: {
+    bg: "p_arcade", bgScale: 1.3, groundY: 656, walk: [100, 1480], ambient: ["sparkles", "motes"],
+    her: { x: 300, frame: 1 }, him: { x: 210, follow: true },
+    hint: "look around ◀ ▶",
+    spots: [ { x: 1420, range: 120, label: "head back", script: [ { end: true } ] } ]
+  },
+
+  cst: {
+    bg: "p_cst", bgScale: 1.3, groundY: 668, walk: [100, 1480], ambient: ["birds", "clouds"],
+    her: { x: 300, frame: 1 }, him: { x: 210, follow: true },
+    hint: "look around ◀ ▶",
+    spots: [ { x: 1420, range: 120, label: "head back", script: [ { end: true } ] } ]
+  },
+
+  inox: {
+    bg: "p_inox", bgScale: 1.3, groundY: 656, walk: [100, 1480], ambient: ["motes"],
+    her: { x: 300, frame: 1 }, him: { x: 210, follow: true },
+    hint: "look around ◀ ▶",
+    spots: [ { x: 1420, range: 120, label: "head back", script: [ { end: true } ] } ]
+  },
+
+  colaba: {
+    bg: "p_colaba", bgScale: 1.3, groundY: 679, walk: [100, 1480], ambient: ["birds", "motes"],
+    her: { x: 300, frame: 1 }, him: { x: 210, follow: true },
+    hint: "look around ◀ ▶",
+    spots: [ { x: 1420, range: 120, label: "head back", script: [ { end: true } ] } ]
+  },
+
+  siddhi: {
+    bg: "p_siddhi", bgScale: 1.3, groundY: 673, walk: [100, 1480], ambient: ["petals", "motes"],
+    her: { x: 300, frame: 1 }, him: { x: 210, follow: true },
+    hint: "look around ◀ ▶",
+    spots: [ { x: 1420, range: 120, label: "head back", script: [ { end: true } ] } ]
+  },
+
+  park: {
+    bg: "p_park", bgScale: 1.3, groundY: 690, walk: [100, 1480], ambient: ["birds", "fireflies"],
+    her: { x: 300, frame: 1 }, him: { x: 210, follow: true },
+    hint: "look around ◀ ▶",
+    spots: [ { x: 1420, range: 120, label: "head back", script: [ { end: true } ] } ]
+  },
+
+  bandra: {
+    bg: "p_bandra", bgScale: 1.3, groundY: 673, walk: [100, 1480], ambient: ["birds", "shimmer"],
+    her: { x: 300, frame: 1 }, him: { x: 210, follow: true },
+    hint: "look around ◀ ▶",
+    spots: [ { x: 1420, range: 120, label: "head back", script: [ { end: true } ] } ]
   }
 };
+
+/* the place picker after 'where do you want to go?' */
+const PLACE_GROUPS = {
+  notyet: { q: "somewhere new... where?", places: ["momos", "college", "arcade2", "cst", "inox", "colaba"] },
+  been:   { q: "one of our places... which?", places: ["siddhi", "park", "bandra"] }
+};
+const PLACE_LABELS = {"momos": "momos", "college": "college", "arcade2": "arcade", "cst": "cst", "inox": "inox", "colaba": "colaba", "siddhi": "siddhivinayak", "park": "national park", "bandra": "pick-up point: bandra"};
 
 /* ---------- start screen (like an RPG title screen) ---------- */
 const TITLE = {

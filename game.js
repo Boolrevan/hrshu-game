@@ -35,7 +35,7 @@ class Boot extends Phaser.Scene {
   create() {
     Wardrobe.init(this);
     ["pillu", "aadesh"].forEach(k => this.anims.create({ key: k + "-walk", frames: this.anims.generateFrameNumbers("cat_" + k, { frames: [4, 5, 6, 7, 8, 9, 10, 11] }), frameRate: 9, repeat: -1 }));
-    ["him", "her"].forEach(k => this.anims.create({ key: k + "-walk", frames: this.anims.generateFrameNumbers(k, { frames: WALK }), frameRate: 11, repeat: -1 }));
+    ["him", "her"].forEach(k => this.anims.create({ key: k + "-walk", frames: this.anims.generateFrameNumbers(k, { frames: WALK }), frameRate: 12, repeat: -1 }));
     makeAmbientTextures(this);
     this.scene.start("Title");
   }
@@ -126,7 +126,7 @@ class World extends Phaser.Scene {
 
     let dir = 0;
     if (!busy) { if (L && !R) dir = -1; else if (R && !L) dir = 1; }
-    const speed = 3.4 * Math.min(p.sc, 1.7);
+    const speed = 3.9 * Math.min(p.sc, 1.7);
     if (dir) { p.x = Phaser.Math.Clamp(p.x + dir * speed, d.walk[0], d.walk[1]); this.walk(p, dir); }
     else this.stand(p);
 
@@ -163,7 +163,14 @@ async function runScript(lines, scene) {
     if (l.follow !== undefined && scene.mate) { scene.mate.follow = l.follow; continue; }
     if (l.text) { await UI.say(NAMES[l.who] || l.who, l.text); continue; }
     if (l.choice) {
-      const pick = await UI.ask(l.choice, l.options);
+      let pick = await UI.ask(l.choice, l.options);
+      if (pick.goto === "@surprise") {
+        const all = PLACE_GROUPS.notyet.places.concat(PLACE_GROUPS.been.places);
+        pick = { goto: all[Math.floor(Math.random() * all.length)] };
+      } else if (pick.goto && pick.goto[0] === "@") {
+        const g = PLACE_GROUPS[pick.goto.slice(1)];
+        pick = await UI.ask(g.q, g.places.map(k => ({ label: PLACE_LABELS[k], goto: k })));
+      }
       UI.hide();
       return goTo(pick.goto);
     }

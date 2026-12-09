@@ -204,10 +204,22 @@ const Wardrobe = (() => {
             }
           }
         };
-        shoes.forEach((s, i) => { if (i === backIdx) paintLeg(s, hipX[Math.min(i, hipX.length - 1)], 1, i + 1); });
+        const isSkirt = st === "skirt" || st === "lehenga";
+        if (isSkirt) {
+          // one piece of fabric from the waist to the floor, swinging with her feet
+          const lo = Math.min(...shoes.map(s => s.minX)), hi = Math.max(...shoes.map(s => s.maxX));
+          const yEnd = Math.max(...shoes.map(s => s.y)) + 3, span = Math.max(1, yEnd - legTop);
+          const fl = st === "lehenga" ? 7 : 3;
+          for (let y = legTop; y <= yEnd; y++) {
+            const t = (y - legTop) / span, e = Math.pow(t, st === "lehenga" ? 1.25 : 1);
+            const a = Math.round(hra + (lo - fl - hra) * e), b = Math.round(hrb + (hi + fl - hrb) * e);
+            for (let x = Math.max(0, a); x <= Math.min(FW - 1, b); x++) { layer[y * FW + x] = 2; tAt[y * FW + x] = t; }
+          }
+        }
+        if (!isSkirt) shoes.forEach((s, i) => { if (i === backIdx) paintLeg(s, hipX[Math.min(i, hipX.length - 1)], 1, i + 1); });
         // hips across the top
         for (let y = legTop; y <= hipY + 2; y++) for (let x = hra; x <= hrb; x++) { layer[y * FW + x] = 2; tAt[y * FW + x] = 0; }
-        shoes.forEach((s, i) => { if (i !== backIdx) paintLeg(s, hipX[Math.min(i, hipX.length - 1)], 2, i + 1); });
+        if (!isSkirt) shoes.forEach((s, i) => { if (i !== backIdx) paintLeg(s, hipX[Math.min(i, hipX.length - 1)], 2, i + 1); });
         const idAt = (x, y) => x >= 0 && x < FW ? legId[y * FW + x] : 0;
         // ink it
         const lowShoe = Math.min(...shoes.map(s => s.y));
@@ -231,6 +243,9 @@ const Wardrobe = (() => {
           if (!inL(x + 2, y)) sh *= 1.04;                                   // light on the right edge
           if (!inL(x, y + 2)) sh *= .88;                                    // hem
           const t = tAt[y * FW + x];
+          if (isSkirt && t > .15 && (x - hra + Math.round(t * 6)) % 6 === 0) sh *= .9;                  // soft folds fanning out
+          if (isSkirt && y < legTop + 3) sh *= .9;                                                          // waistband
+          if (isSkirt && bot.accent && (!inL(x, y + 4) || y < legTop + 3)) { set(x, y, hex(bot.accent), sh * (((x + y) % 3) ? 1 : .85)); continue; }  // border
           if ((st === "patiala" || st === "dhoti") && t > .1 && t < .88 && x % 4 === 0) sh *= .9;   // pleats
           if ((st === "patiala" || st === "dhoti") && t >= .88) sh *= (y % 2) ? .86 : 1;             // gathered cuff
           if (bot.accent && st === "sharara" && !inL(x, y + 3)) { set(x, y, hex(bot.accent), sh * ((x % 2) ? 1 : .88)); continue; }

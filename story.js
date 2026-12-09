@@ -256,6 +256,10 @@ const WARDROBE = {
     { name: "beige cigarette",  color: "#d8c7a8", style: "cigarette" },
     { name: "navy cigarette",   color: "#2b3a63", style: "cigarette" },
     { name: "gold sharara",     color: "#e7c873", accent: "#b8862b", style: "sharara", unlock: "pet10", hint: "pet the cats 10 times" },
+    { name: "white maxi skirt", color: "#f3efe6", style: "skirt" },
+    { name: "sage maxi skirt",  color: "#a9bf9a", style: "skirt" },
+    { name: "pink lehenga",     color: "#e98aa8", accent: "#e2b545", style: "lehenga" },
+    { name: "red lehenga",      color: "#b8283c", accent: "#e2b545", style: "lehenga" },
     { name: "pink patiala",     color: "#f39ab8", style: "patiala" },
     { name: "rust dhoti pants", color: "#b5583a", style: "dhoti", unlock: "fed3", hint: "feed the cats 3 times" }
   ],

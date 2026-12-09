@@ -208,7 +208,7 @@ const POPUPS = {
 const PET = {
   cats: {
     pillu:  { name: "pillu",  sub: "(that's you)",     scale: 3.2 },
-    aadesh: { name: "aadesh", sub: "(big orange boy)", scale: 3.2 }
+    aadesh: { name: "aadesh", sub: "(that's me)", scale: 3.2 }
   },
   places: {
     meadow: { bg: "bg_meadow", ground: 655, minX: 120, maxX: 1250 },

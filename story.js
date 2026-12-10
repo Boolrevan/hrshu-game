@@ -61,8 +61,8 @@ const SCENES = {
           { who: "me", text: "okay okay. let me make it up to you." },
           { her: 1 }, { me: 0 },
           { choice: "So... where do you want to go?", options: [
-              { label: "somewhere we haven't been", goto: "@notyet" },
-              { label: "somewhere we've been",      goto: "@been" },
+              { label: "not yet", goto: "@notyet" },
+              { label: "been there", goto: "@been" },
               { label: "surprise me",               goto: "@surprise" }
           ] }
         ] }

@@ -222,3 +222,8 @@ body.brushing #game canvas{cursor:url(assets/brush.png) 2 6, auto}
 #mem-big-t{font-size:26px;color:#7d4a5c;text-align:center;margin-top:8px}
 #mem-big-s{font-size:19px;color:#a06a80;text-align:center}
 #mem-big .win-body{padding:10px 12px 12px}
+/* in-scene choices sit up in the sky, compact, so they never cover the two of them */
+.win.top.choice{top:3%}
+.win.top.choice .win-body{min-height:0;padding-top:10px;padding-bottom:10px}
+.win.top.choice #win-buttons{grid-template-columns:repeat(3,1fr);margin-top:8px;gap:8px}
+.win.top.choice .rbtn{min-width:0;padding:3px 8px;font-size:20px}

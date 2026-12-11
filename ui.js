@@ -8,7 +8,7 @@ const UI = (() => {
   function setMode(m) { mode = m; }
 
   function show(pos = "bottom", t = "pilluu.exe") {
-    win.classList.remove("hidden", "top", "bottom", "rpg");
+    win.classList.remove("hidden", "top", "bottom", "rpg", "choice");
     win.classList.add(pos);
     if (mode === "rpg") win.classList.add("rpg");
     title.textContent = t;
@@ -43,9 +43,10 @@ const UI = (() => {
   }
 
   /* question with buttons; resolves with the chosen option */
-  function ask(question, options, { pos = "bottom", t = "pilluu.exe", who = "" } = {}) {
+  function ask(question, options, { pos = "bottom", t = "pilluu.exe", who = "", compact = false } = {}) {
     return new Promise(res => {
       show(pos, t);
+      if (compact) win.classList.add("choice");
       speaker.textContent = who;
       next.classList.add("hidden");
       buttons.innerHTML = "";

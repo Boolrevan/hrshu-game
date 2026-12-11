@@ -163,13 +163,13 @@ async function runScript(lines, scene) {
     if (l.follow !== undefined && scene.mate) { scene.mate.follow = l.follow; continue; }
     if (l.text) { await UI.say(NAMES[l.who] || l.who, l.text); continue; }
     if (l.choice) {
-      let pick = await UI.ask(l.choice, l.options);
+      let pick = await UI.ask(l.choice, l.options, { pos: "top", compact: true });
       if (pick.goto === "@surprise") {
         const all = PLACE_GROUPS.notyet.places.concat(PLACE_GROUPS.been.places);
         pick = { goto: all[Math.floor(Math.random() * all.length)] };
       } else if (pick.goto && pick.goto[0] === "@") {
         const g = PLACE_GROUPS[pick.goto.slice(1)];
-        pick = await UI.ask(g.q, g.places.map(k => ({ label: PLACE_LABELS[k], goto: k })));
+        pick = await UI.ask(g.q, g.places.map(k => ({ label: PLACE_LABELS[k], goto: k })), { pos: "top", compact: true });
       }
       UI.hide();
       return goTo(pick.goto);

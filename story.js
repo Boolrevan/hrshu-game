@@ -51,15 +51,16 @@ const SCENES = {
   street: {
     bg: "bg_street", bgScale: 1.6, groundY: 540, walk: [120, 760], ambient: ["petals", "clouds"],
     her: { x: 200, frame: 0 },
-    him: { x: 840, frame: 1, face: "left" },
+    him: { x: 840, frame: 11, face: "left" },
     hint: "go see what he wants ▶",
     spots: [
       { x: 840, range: 150, label: "talk to him",
         script: [
           { who: "me", text: "hiii... 👉👈" },
+          { me: 12 },
           { who: "her", text: "hmph." },
+          { her: 11 }, { me: 1 },
           { who: "me", text: "okay okay. let me make it up to you." },
-          { her: 1 }, { me: 0 },
           { choice: "So... where do you want to go?", options: [
               { label: "not yet", goto: "@notyet" },
               { label: "been there", goto: "@been" },

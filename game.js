@@ -17,7 +17,7 @@ $("btn-act").addEventListener("pointerdown", e => { e.preventDefault(); input.ac
 
 /* ---------- Phaser scenes ---------- */
 /* sprite sheets: frames 0 idle, 1 pose, 2 smile, 3-10 walk cycle (8 frames)
-   him: 0 idle, 1 scratching head, 2 smile      her: 0 arms crossed, 1 neutral, 2 smile */
+   him: 0 idle, 1 scratching head, 2 smile, 11 lilies behind back, 12 giving lilies      her: 0 arms crossed, 1 neutral, 2 smile, 11 holding lilies (pouting) */
 const FW = 110, FH = 200, WALK = [3, 4, 5, 6, 7, 8, 9, 10];
 class Boot extends Phaser.Scene {
   constructor() { super("Boot"); }
